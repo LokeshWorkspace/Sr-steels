@@ -1,0 +1,2080 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SR Steels - Premier construction materials supplier in Hosur since 1996. Cement, Primary & Secondary TMT Steel, GFRP Bars, Structural Steel, Sheets, and Paints from recognised brands." />
+  <meta property="og:title" content="SR STEELS | Building Trust Since 1996" />
+  <meta property="og:description" content="Construction materials supplier serving builders, contractors, and homeowners in Hosur since 1996." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="{% static 'images/logo.webp' %}" type="image/webp" />
+  <title>{{ site_settings.company_name|upper }} | Building Trust Since {{ site_settings.established_year }}</title>
+
+  <!-- Typography & Icons (Preconnect + Non-Blocking Load) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+
+  <link rel="preload" as="image" href="{% static 'images/hero/hero1.webp' %}" fetchpriority="high" />
+  <link rel="preload" as="image" href="{% static 'images/logo.webp' %}" fetchpriority="high" />
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  </noscript>
+
+  <!-- EmailJS SDK (Deferred so it never blocks HTML parsing) -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
+
+  <!-- Local Business Structured Data -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "HardwareStore",
+      "name": "{{ site_settings.company_name|escapejs }}",
+      "foundingDate": "{{ site_settings.established_year|escapejs }}",
+      "telephone": "{{ tel_href|escapejs }}",
+      "email": "{{ site_settings.email|escapejs }}",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "{{ site_settings.address|escapejs }}",
+        "addressLocality": "{{ site_settings.city_state|escapejs }}",
+        "addressCountry": "IN"
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="{% static 'front-end/home.css' %}" />
+</head>
+<body class="intro-active">
+  <script>
+    try {
+      if (sessionStorage.getItem("srIntroSeen") === "1" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.body.classList.remove("intro-active");
+      }
+    } catch (e) {}
+  </script>
+
+  <!-- ========================================================================
+       3-SECOND ANIMATED BRAND INTRO OVERLAY
+       ======================================================================== -->
+  <div class="intro-overlay" id="introOverlay" role="dialog" aria-label="SR Steels Brand Intro">
+    <div class="intro-grid-bg" aria-hidden="true"></div>
+    <div class="intro-glow intro-glow-1" aria-hidden="true"></div>
+    <div class="intro-glow intro-glow-2" aria-hidden="true"></div>
+
+    <div class="intro-content">
+      <div class="intro-logo-stage">
+        <span class="intro-orbit intro-orbit-outer" aria-hidden="true"></span>
+        <span class="intro-orbit intro-orbit-inner" aria-hidden="true"></span>
+        <div class="intro-logo-frame">
+          <img src="{% static 'images/logo.webp' %}" alt="SR Steels Official Logo" width="120" height="120" decoding="async" fetchpriority="high" />
+          <span class="intro-logo-sheen" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="intro-text-block">
+        <span class="intro-eyebrow">ESTABLISHED {{ site_settings.established_year }} • {{ site_settings.city_state|upper }}</span>
+        <h2 class="intro-brand">{{ site_settings.company_name|upper }}</h2>
+        <p class="intro-tagline">{{ site_settings.tagline }}</p>
+      </div>
+
+      <div class="intro-progress-wrap" aria-hidden="true">
+        <div class="intro-progress-track">
+          <div class="intro-progress-bar"></div>
+        </div>
+      </div>
+
+      <button type="button" class="intro-skip-btn" id="introSkipBtn">
+        <span>Enter Site</span> <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       HEADER & NAVIGATION
+       ======================================================================== -->
+  <header class="header" id="header">
+    <div class="container nav-container">
+      <a href="#home" class="brand-wrap">
+        <div class="brand-logo-box">
+          <img src="{% static 'images/logo.webp' %}" alt="SR Group Official Logo" width="44" height="44" decoding="async" fetchpriority="high" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">{{ site_settings.company_name|upper }}</span>
+          <span class="brand-since">Est. {{ site_settings.established_year }} • {{ site_settings.city_state }}</span>
+        </div>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-menu" id="navMenu">
+          <li class="mobile-drawer-head">
+            <div class="drawer-brand-row">
+              <img src="{% static 'images/logo.webp' %}" alt="{{ site_settings.company_name }} Logo" width="36" height="36" />
+              <div>
+                <strong>{{ site_settings.company_name|upper }}</strong>
+                <span>Est. {{ site_settings.established_year }} • {{ site_settings.city_state }}</span>
+              </div>
+            </div>
+          </li>
+          <li><a href="#home" class="nav-link active">Home</a></li>
+          <li><a href="#about" class="nav-link">About Us</a></li>
+          <li><a href="#products" class="nav-link">Products</a></li>
+          <li><a href="#services" class="nav-link">Services</a></li>
+          <li><a href="#projects" class="nav-link">Projects</a></li>
+          <li><a href="#contact" class="nav-link">Contact Us</a></li>
+          <li><a href="#contact" class="btn btn-gold nav-cta">Get a Quote</a></li>
+          <li class="mobile-drawer-actions">
+            <a href="tel:{{ tel_href }}" class="drawer-action-btn call"><i class="fa-solid fa-phone"></i><span>Call</span></a>
+            <a href="https://wa.me/{{ whatsapp_digits }}?text={{ site_settings.whatsapp_greeting|urlencode }}" target="_blank" rel="noopener noreferrer" class="drawer-action-btn wa"><i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span></a>
+            <a href="{{ maps_url }}" target="_blank" rel="noopener noreferrer" class="drawer-action-btn map"><i class="fa-solid fa-location-dot"></i><span>Location</span></a>
+          </li>
+        </ul>
+      </nav>
+
+      <button type="button" class="hamburger" id="hamburger" aria-label="Toggle Navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+  <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
+
+<!-- ========================================================================
+       HERO SLIDER
+       ======================================================================== -->
+  <section class="hero" id="home" data-parallax-hero>
+    <div class="hero-slide active">
+      <div class="hero-bg" style="background-image: url('{% static 'images/hero/hero1.webp' %}');"></div>
+      <div class="hero-overlay"></div>
+      <div class="container">
+        <div class="hero-content">
+          <span class="hero-eyebrow">{{ site_settings.company_name|upper }} • SERVING SINCE {{ site_settings.established_year }}</span>
+          <h1 class="hero-title">BUILDING TRUST SINCE 1996</h1>
+          <p class="hero-subtitle">Your trusted partner for quality construction materials and reliable supply solutions.</p>
+          <div class="hero-actions">
+            <a href="#products" class="btn btn-gold">Explore Products <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="#contact" class="btn btn-outline-light">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-slide">
+      <div class="hero-bg" data-bg="{% static 'images/hero/hero2.webp' %}"></div>
+      <div class="hero-overlay"></div>
+      <div class="container">
+        <div class="hero-content">
+          <span class="hero-eyebrow">PRIMARY & SECONDARY STEEL</span>
+          <h1 class="hero-title">STRENGTH THAT BUILDS THE FUTURE</h1>
+          <p class="hero-subtitle">Quality TMT steel and structural steel solutions for construction requirements.</p>
+          <div class="hero-actions">
+            <a href="#products" class="btn btn-gold">Explore Products <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="#contact" class="btn btn-outline-light">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-slide">
+      <div class="hero-bg" data-bg="{% static 'images/hero/hero3.avif' %}"></div>
+      <div class="hero-overlay"></div>
+      <div class="container">
+        <div class="hero-content">
+          <span class="hero-eyebrow">RECOGNISED BRANDS</span>
+          <h1 class="hero-title">EVERY MATERIAL. ONE TRUSTED PARTNER.</h1>
+          <p class="hero-subtitle">Cement, paints, steel and structural products from recognised brands.</p>
+          <div class="hero-actions">
+            <a href="#products" class="btn btn-gold">Explore Products <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="#contact" class="btn btn-outline-light">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-slide">
+      <div class="hero-bg" data-bg="{% static 'images/hero/hero4.avif' %}"></div>
+      <div class="hero-overlay"></div>
+      <div class="container">
+        <div class="hero-content">
+          <span class="hero-eyebrow">FULL-SPECTRUM SUPPLY</span>
+          <h1 class="hero-title">SUPPORTING PROJECTS OF EVERY SCALE</h1>
+          <p class="hero-subtitle">Serving residential, commercial, industrial, government and private-sector developments.</p>
+          <div class="hero-actions">
+            <a href="#products" class="btn btn-gold">Explore Products <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="#contact" class="btn btn-outline-light">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-controls">
+      <div class="container hero-controls-inner">
+        <div class="hero-dots" id="heroDots">
+          <button type="button" class="hero-dot active" data-slide="0" aria-label="Slide 1"></button>
+          <button type="button" class="hero-dot" data-slide="1" aria-label="Slide 2"></button>
+          <button type="button" class="hero-dot" data-slide="2" aria-label="Slide 3"></button>
+          <button type="button" class="hero-dot" data-slide="3" aria-label="Slide 4"></button>
+        </div>
+        <div class="hero-arrows">
+          <button type="button" class="hero-arrow" id="prevSlide" aria-label="Previous Slide"><i class="fa-solid fa-chevron-left"></i></button>
+          <button type="button" class="hero-arrow" id="nextSlide" aria-label="Next Slide"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+      <div class="hero-progress-track" aria-hidden="true">
+        <div class="hero-progress-fill" id="heroProgress"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       TRUST STRIP
+       ======================================================================== -->
+  <div class="trust-strip" id="trustStrip">
+    <div class="container">
+      <div class="trust-grid">
+        <div class="trust-item">
+          <div class="trust-icon"><i class="fa-solid fa-calendar-check"></i></div>
+          <span class="trust-label">Since 1996</span>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon"><i class="fa-solid fa-helmet-safety"></i></div>
+          <span class="trust-label">Construction Material Supplier</span>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon"><i class="fa-solid fa-layer-group"></i></div>
+          <span class="trust-label">Multiple Product Categories</span>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon"><i class="fa-solid fa-city"></i></div>
+          <span class="trust-label">Residential to Infrastructure Supply</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       HOMEPAGE SHOWCASE & WHY CHOOSE US
+       ======================================================================== -->
+  <section class="section-padding bg-warm showcase-section" id="showcase">
+    <div class="showcase-bg-grid" aria-hidden="true"></div>
+    <div class="showcase-orb showcase-orb-1" aria-hidden="true"></div>
+    <div class="showcase-orb showcase-orb-2" aria-hidden="true"></div>
+
+    <div class="container showcase-container">
+      <!-- Material Categories Header -->
+      <div class="showcase-header reveal">
+        <div class="showcase-header-copy">
+          <span class="section-tag tag-animated">
+            <span class="tag-pulse" aria-hidden="true"></span>
+            Material Categories
+          </span>
+          <h2 class="section-title">CORE CONSTRUCTION PORTFOLIO</h2>
+          <p class="section-subtitle">Curated supply across {{ categories|length }} essential building material categories from India's most trusted manufacturers.</p>
+        </div>
+        <div class="showcase-header-badge">
+          <div class="portfolio-pill">
+            <i class="fa-solid fa-cubes-stacked"></i>
+            <div>
+              <strong>{{ categories|length }} Core Divisions</strong>
+              <span>25+ Certified Brands Ready to Dispatch</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-swipe-hint" aria-hidden="true">
+        <span>Swipe categories</span>
+        <i class="fa-solid fa-arrow-right-long"></i>
+      </div>
+
+      <!-- Premium Material Categories Grid -->
+      <div class="cat-grid reveal-stagger" id="categoryShowcaseGrid">
+        {% for cat in categories %}
+        <article class="cat-card" data-tilt>
+          <div class="cat-card-glow" aria-hidden="true"></div>
+          <div class="cat-img-wrap">
+            <img src="{{ cat.image }}" alt="{{ cat.name }}" loading="lazy" decoding="async" />
+            <div class="cat-img-overlay"></div>
+            <span class="cat-index">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="cat-chip">{% if cat.slug == 'cement' %}<i class="fa-solid fa-boxes-stacked"></i>{% elif cat.slug == 'tmt-steel' %}<i class="fa-solid fa-shield-halved"></i>{% elif cat.slug == 'structural-steel' %}<i class="fa-solid fa-industry"></i>{% elif cat.slug == 'paints' %}<i class="fa-solid fa-fill-drip"></i>{% elif cat.slug == 'sheets' %}<i class="fa-solid fa-layer-group"></i>{% else %}<i class="{{ cat.icon_class|default:'fa-solid fa-cubes' }}"></i>{% endif %} {{ cat.chip_label }}</span>
+          </div>
+          <div class="cat-icon-medallion" aria-hidden="true">
+            <i class="{{ cat.icon_class|default:'fa-solid fa-cubes' }}"></i>
+          </div>
+          <div class="cat-body">
+            <div class="cat-meta-tags">
+              {% for tag in cat.meta_tags %}
+              <span>{{ tag }}</span>
+              {% endfor %}
+            </div>
+            <h3>{{ cat.name }}</h3>
+            <p>{{ cat.description }}</p>
+            <a href="#products" class="cat-link" onclick="filterCategoryFromHome('{{ cat.name|escapejs }}')">
+              <span>Explore Products</span>
+              <span class="cat-link-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+          </div>
+          <span class="cat-bottom-bar" aria-hidden="true"></span>
+        </article>
+        {% endfor %}
+      </div>
+
+      <!-- Premium Why Choose Us Section -->
+      <div class="why-section reveal-stagger" id="whyChooseUs">
+        <div class="why-blueprint-bg" aria-hidden="true"></div>
+        <div class="why-ambient-glow" aria-hidden="true"></div>
+
+        <div class="why-header">
+          <div class="why-header-copy">
+            <span class="section-tag tag-animated">
+              <span class="tag-pulse" aria-hidden="true"></span>
+              Why Choose Us
+            </span>
+            <h2 class="section-title why-title">BUILT ON RELIABILITY SINCE 1996</h2>
+            <p class="why-subtitle">Decades of dependable bulk &amp; retail sourcing, transparent pricing, and site-ready dispatch across Hosur and beyond.</p>
+          </div>
+
+          <div class="why-metrics" id="whyMetrics">
+            <div class="why-metric-pill">
+              <strong class="why-counter" data-target="30" data-suffix="+">0+</strong>
+              <span>Years of Legacy</span>
+            </div>
+            <div class="why-metric-pill">
+              <strong class="why-counter" data-target="25" data-suffix="+">0+</strong>
+              <span>Partner Brands</span>
+            </div>
+            <div class="why-metric-pill">
+              <strong class="why-counter" data-target="100" data-suffix="%">0%</strong>
+              <span>Genuine Stock</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="why-grid">
+          <article class="why-card why-card-wide" data-spotlight>
+            <div class="why-spotlight" aria-hidden="true"></div>
+            <span class="why-step-num" aria-hidden="true">01</span>
+            <div class="why-icon-wrap">
+              <span class="why-icon-orbit" aria-hidden="true"></span>
+              <i class="fa-solid fa-award"></i>
+            </div>
+            <div class="why-card-content">
+              <h4>Established Since 1996</h4>
+              <p>Over three decades of consistent supply for Hosur's builders, contractors, and homeowners.</p>
+            </div>
+            <div class="why-card-accent" aria-hidden="true"></div>
+          </article>
+
+          <article class="why-card why-card-wide" data-spotlight>
+            <div class="why-spotlight" aria-hidden="true"></div>
+            <span class="why-step-num" aria-hidden="true">02</span>
+            <div class="why-icon-wrap">
+              <span class="why-icon-orbit" aria-hidden="true"></span>
+              <i class="fa-solid fa-certificate"></i>
+            </div>
+            <div class="why-card-content">
+              <h4>Recognised Brands</h4>
+              <p>Trusted cement, steel, and paint manufacturers available under one roof with assured quality.</p>
+            </div>
+            <div class="why-card-accent" aria-hidden="true"></div>
+          </article>
+
+          <article class="why-card why-card-wide" data-spotlight>
+            <div class="why-spotlight" aria-hidden="true"></div>
+            <span class="why-step-num" aria-hidden="true">03</span>
+            <div class="why-icon-wrap">
+              <span class="why-icon-orbit" aria-hidden="true"></span>
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div class="why-card-content">
+              <h4>Multiple Categories</h4>
+              <p>Comprehensive material coverage from structural framing and TMT bars to architectural wall finishes.</p>
+            </div>
+            <div class="why-card-accent" aria-hidden="true"></div>
+          </article>
+
+          <article class="why-card why-card-half" data-spotlight>
+            <div class="why-spotlight" aria-hidden="true"></div>
+            <span class="why-step-num" aria-hidden="true">04</span>
+            <div class="why-icon-wrap">
+              <span class="why-icon-orbit" aria-hidden="true"></span>
+              <i class="fa-solid fa-building"></i>
+            </div>
+            <div class="why-card-content">
+              <h4>Diverse Project Types</h4>
+              <p>Supporting residential homes, commercial complexes, industrial sheds, government infrastructure, and private builds.</p>
+            </div>
+            <div class="why-card-accent" aria-hidden="true"></div>
+          </article>
+
+          <article class="why-card why-card-half" data-spotlight>
+            <div class="why-spotlight" aria-hidden="true"></div>
+            <span class="why-step-num" aria-hidden="true">05</span>
+            <div class="why-icon-wrap">
+              <span class="why-icon-orbit" aria-hidden="true"></span>
+              <i class="fa-solid fa-handshake-angle"></i>
+            </div>
+            <div class="why-card-content">
+              <h4>Customer-Focused Service</h4>
+              <p>Responsive technical guidance, accurate billing, and dependable dispatch tailored to your site schedule.</p>
+            </div>
+            <div class="why-card-accent" aria-hidden="true"></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ABOUT US SECTION (PREMIUM ANIMATED EDITION)
+       ======================================================================== -->
+  <section class="section-padding about-section" id="about">
+    <div class="about-bg-accent" aria-hidden="true"></div>
+    <div class="container about-container">
+      <div class="about-grid">
+        <div class="about-story reveal-stagger">
+          <span class="section-tag tag-animated">
+            <span class="tag-pulse" aria-hidden="true"></span>
+            About Us
+          </span>
+          <h2 class="section-title">BUILDING TRUST. DELIVERING QUALITY. SINCE 1996.</h2>
+
+          <div class="about-lead-wrap">
+            <span class="about-lead-bar" aria-hidden="true"></span>
+            <p class="about-lead">
+              SR Steels is a construction materials supplier serving builders, contractors and homeowners in Hosur since 1996.
+            </p>
+          </div>
+
+          <p class="about-text">
+            We provide a range of construction materials, including cement, TMT steel, GFRP bars, structural steel, roofing &amp; polycarbonate sheets and paints, supporting residential, commercial, industrial and infrastructure construction requirements.
+          </p>
+          <p class="about-text">
+            Our aim is to provide dependable material supply solutions, quality products from recognised brands and professional customer service.
+          </p>
+
+          <div class="mobile-heritage-strip">
+            <div class="mobile-heritage-metric">
+              <strong>30+ Years</strong>
+              <span>Since {{ site_settings.established_year }}</span>
+            </div>
+            <div class="mobile-heritage-divider" aria-hidden="true"></div>
+            <div class="mobile-heritage-loc">
+              <i class="fa-solid fa-location-dot"></i>
+              <span>{{ site_settings.city_state }}</span>
+            </div>
+          </div>
+
+          <div class="vm-grid">
+            <article class="vm-box">
+              <div class="vm-icon-badge" aria-hidden="true">
+                <i class="fa-solid fa-compass"></i>
+              </div>
+              <div class="vm-content">
+                <h4>Our Vision</h4>
+                <p>To be a trusted construction materials supply partner for projects of different scales.</p>
+              </div>
+              <span class="vm-accent-line" aria-hidden="true"></span>
+            </article>
+
+            <article class="vm-box">
+              <div class="vm-icon-badge" aria-hidden="true">
+                <i class="fa-solid fa-bullseye"></i>
+              </div>
+              <div class="vm-content">
+                <h4>Our Mission</h4>
+                <p>To provide dependable construction materials and customer-focused supply solutions.</p>
+              </div>
+              <span class="vm-accent-line" aria-hidden="true"></span>
+            </article>
+          </div>
+
+          <div class="about-checklist-block">
+            <h4 class="checklist-heading">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>Why SR Steels?</span>
+            </h4>
+            <ul class="about-checklist">
+              <li><span class="check-pill"><i class="fa-solid fa-check"></i></span><span>Established business since 1996</span></li>
+              <li><span class="check-pill"><i class="fa-solid fa-check"></i></span><span>Wide range of construction materials</span></li>
+              <li><span class="check-pill"><i class="fa-solid fa-check"></i></span><span>Recognised brands</span></li>
+              <li><span class="check-pill"><i class="fa-solid fa-check"></i></span><span>Multiple construction sectors</span></li>
+              <li><span class="check-pill"><i class="fa-solid fa-check"></i></span><span>Customer-oriented service</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="about-visual reveal">
+          <div class="about-frame-accent" aria-hidden="true"></div>
+          <div class="about-dots-decor" aria-hidden="true"></div>
+
+          <div class="about-float-card">
+            <div class="about-float-icon">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div>
+              <strong>Matham, Outer Ring Road</strong>
+              <span>Bulk &amp; Retail Yard • Hosur</span>
+            </div>
+          </div>
+
+          <div class="about-img-card">
+            <img src="{% static 'images/logo.webp' %}" alt="SR Steels construction material supply" loading="lazy" decoding="async" />
+            <div class="about-img-gradient" aria-hidden="true"></div>
+          </div>
+
+          <div class="about-badge">
+            <div class="about-badge-shimmer" aria-hidden="true"></div>
+            <div class="about-badge-years">30+ <small>Years</small></div>
+            <span>SINCE 1996</span>
+            <small class="about-badge-loc"><i class="fa-solid fa-award"></i> Hosur, Tamil Nadu</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Connected Animated Heritage Timeline -->
+      <div class="about-timeline-wrap reveal-stagger" id="aboutTimeline">
+        <div class="timeline-track" aria-hidden="true">
+          <div class="timeline-progress" id="timelineProgress"></div>
+        </div>
+        <div class="timeline-bar">
+          <article class="timeline-step is-active" data-step="1">
+            <div class="timeline-node-row">
+              <span class="timeline-node" aria-hidden="true"><span></span></span>
+              <div class="year">1996 • OUR STORY</div>
+            </div>
+            <h4>Roots in Hosur</h4>
+            <p>SR Steels established its foundation in Hosur, serving homeowners, contractors, and builders with dependable construction materials.</p>
+            <span class="timeline-bottom-glow" aria-hidden="true"></span>
+          </article>
+
+          <article class="timeline-step" data-step="2">
+            <div class="timeline-node-row">
+              <span class="timeline-node" aria-hidden="true"><span></span></span>
+              <div class="year">GROWTH • BRAND &amp; PRODUCT RANGE</div>
+            </div>
+            <h4>Multi-Category Expansion</h4>
+            <p>Expanded offerings across cement, primary and secondary TMT steel, GFRP bars, structural steel sections, roofing &amp; polycarbonate sheets, and architectural paints.</p>
+            <span class="timeline-bottom-glow" aria-hidden="true"></span>
+          </article>
+
+          <article class="timeline-step" data-step="3">
+            <div class="timeline-node-row">
+              <span class="timeline-node" aria-hidden="true"><span></span></span>
+              <div class="year">PRESENT • EVERY SECTOR</div>
+            </div>
+            <h4>Partnering Across Scales</h4>
+            <p>Operating from Matham, Outer Ring Road, Hosur, supporting residential, commercial, industrial, and public developments.</p>
+            <span class="timeline-bottom-glow" aria-hidden="true"></span>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       PRODUCTS CATALOGUE SECTION (PREMIUM ANIMATED EDITION)
+       ======================================================================== -->
+  <section class="section-padding bg-warm products-section" id="products">
+    <div class="showcase-bg-grid" aria-hidden="true"></div>
+    <div class="container products-container">
+      <div class="showcase-header reveal">
+        <div class="showcase-header-copy">
+          <span class="section-tag tag-animated">
+            <span class="tag-pulse" aria-hidden="true"></span>
+            Product Catalogue
+          </span>
+          <h2 class="section-title">RECOGNISED BRANDS &amp; MATERIAL RANGE</h2>
+          <p class="section-subtitle">Filter by category or brand, search items, and view complete technical specifications across Cement, TMT Steel, Structural Steel, Paints, and Sheets.</p>
+        </div>
+        <div class="catalog-count-pill" id="catalogCountPill">
+          <i class="fa-solid fa-layer-group"></i>
+          <div>
+            <strong id="catalogCountNum">{{ total_products_count }}</strong>
+            <span>Materials Available</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="catalog-controls reveal">
+        <div class="cat-tabs" id="categoryTabs">
+          <button type="button" class="cat-tab active" data-category="All">All Products</button>
+          {% for cat in categories %}
+          <button type="button" class="cat-tab" data-category="{{ cat.name }}">{{ cat.name }}</button>
+          {% endfor %}
+        </div>
+
+        <div class="filter-inputs">
+          <div class="filter-field-wrap">
+            <i class="fa-solid fa-tag" aria-hidden="true"></i>
+            <select id="brandFilter" class="filter-select" aria-label="Filter by Brand">
+              <option value="All">All Brands</option>
+            </select>
+          </div>
+          <div class="filter-field-wrap">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" id="productSearch" class="filter-input" placeholder="Search products or brands..." aria-label="Search Products" />
+          </div>
+        </div>
+      </div>
+
+      <!-- PPC vs OPC Comparison -->
+      <div class="cement-guide-banner reveal" id="cementGuideBanner">
+        <div class="cement-guide-item">
+          <div class="cement-guide-icon" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></div>
+          <div>
+            <h4>PPC (Portland Pozzolana Cement)</h4>
+            <p>IS 1489 Grade blended with fly ash for smoother workability, lower heat of hydration, and long-term durability in masonry, plastering, and RCC.</p>
+          </div>
+        </div>
+        <div class="cement-guide-item">
+          <div class="cement-guide-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></div>
+          <div>
+            <h4>OPC (Ordinary Portland Cement)</h4>
+            <p>Available in 43 (IS 8112) &amp; 53 (IS 12269) grades delivering faster setting and high early compressive strength for RCC slabs, columns, and beams.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="products-grid" id="productsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SERVICES SECTION (PREMIUM ANIMATED EDITION)
+       ======================================================================== -->
+  <section class="section-padding services-section" id="services">
+    <div class="services-bg-orb" aria-hidden="true"></div>
+    <div class="container services-container">
+      <div class="showcase-header reveal">
+        <div class="showcase-header-copy">
+          <span class="section-tag tag-animated">
+            <span class="tag-pulse" aria-hidden="true"></span>
+            Our Services
+          </span>
+          <h2 class="section-title">MATERIAL SUPPLY SOLUTIONS FOR EVERY PROJECT.</h2>
+          <p class="section-subtitle">Dedicated supply support tailored to the distinct needs of residential, commercial, industrial, and government/private projects.</p>
+        </div>
+        <div class="portfolio-pill">
+          <i class="fa-solid fa-truck-fast"></i>
+          <div>
+            <strong>End-to-End Dispatch</strong>
+            <span>Site-Scheduled Bulk &amp; Retail Supply</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-swipe-hint" aria-hidden="true">
+        <span>Swipe sectors</span>
+        <i class="fa-solid fa-arrow-right-long"></i>
+      </div>
+
+      <div class="services-grid reveal-stagger">
+        <article class="service-card">
+          <div class="service-img">
+            <img src="{% static 'images/services/residental.avif' %}" alt="Residential Construction Supply" loading="lazy" decoding="async" />
+            <div class="service-img-overlay" aria-hidden="true"></div>
+            <span class="service-num">01</span>
+            <div class="service-sector-badge"><i class="fa-solid fa-house-chimney"></i> Residential</div>
+          </div>
+          <div class="service-content">
+            <h3>Residential Construction</h3>
+            <p>Supporting residential construction through cement, TMT steel, structural materials, and paints from foundation to finishing.</p>
+            <ul class="service-list">
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Individual houses</li>
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Villas</li>
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Apartments</li>
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Residential developments</li>
+            </ul>
+            <div class="service-tags">Cement • TMT Steel • Structural Steel • Sheets • Paints</div>
+            <a href="#contact" class="btn btn-navy btn-sm service-cta" onclick="prefillEnquiry('Residential', 'Multiple Products', 'Residential Construction Supply Enquiry')">
+              <span>Enquire Now</span> <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+          <span class="service-bottom-bar" aria-hidden="true"></span>
+        </article>
+
+        <article class="service-card">
+          <div class="service-img">
+            <img src="{% static 'images/services/commercial.avif' %}" alt="Commercial Construction Supply" loading="lazy" decoding="async" />
+            <div class="service-img-overlay" aria-hidden="true"></div>
+            <span class="service-num">02</span>
+            <div class="service-sector-badge"><i class="fa-solid fa-city"></i> Commercial</div>
+          </div>
+          <div class="service-content">
+            <h3>Commercial Construction</h3>
+            <p>Dependable material coordination for commercial buildings, offices, shopping complexes, and business developments.</p>
+            <ul class="service-list">
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Commercial buildings</li>
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Offices</li>
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Shopping complexes</li>
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Business establishments &amp; commercial developments</li>
+            </ul>
+            <div class="service-tags">Cement • TMT Steel • Structural Steel • Sheets • Paints</div>
+            <a href="#contact" class="btn btn-navy btn-sm service-cta" onclick="prefillEnquiry('Commercial', 'Multiple Products', 'Commercial Construction Supply Enquiry')">
+              <span>Enquire Now</span> <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+          <span class="service-bottom-bar" aria-hidden="true"></span>
+        </article>
+
+        <article class="service-card">
+          <div class="service-img">
+            <img src="{% static 'images/services/industrial.webp' %}" alt="Industrial Construction Supply" loading="lazy" decoding="async" />
+            <div class="service-img-overlay" aria-hidden="true"></div>
+            <span class="service-num">03</span>
+            <div class="service-sector-badge"><i class="fa-solid fa-industry"></i> Industrial</div>
+          </div>
+          <div class="service-content">
+            <h3>Industrial Construction</h3>
+            <p>Supplying structural sections, roofing solutions, panels, fencing, and reinforcement materials for industrial facilities.</p>
+            <ul class="service-list">
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Factories</li>
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Warehouses</li>
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Industrial buildings</li>
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Manufacturing facilities &amp; industrial infrastructure</li>
+            </ul>
+            <div class="service-tags">Structural Steel • Sheets • TMT Steel • Cement • Paints</div>
+            <a href="#contact" class="btn btn-navy btn-sm service-cta" onclick="prefillEnquiry('Industrial', 'Structural Steel', 'Industrial Construction Supply Enquiry')">
+              <span>Enquire Now</span> <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+          <span class="service-bottom-bar" aria-hidden="true"></span>
+        </article>
+
+        <article class="service-card">
+          <div class="service-img">
+            <img src="{% static 'images/project/Government Private Sector.webp' %}" alt="Government and Private Sector Supply" loading="lazy" decoding="async" />
+            <div class="service-img-overlay" aria-hidden="true"></div>
+            <span class="service-num">04</span>
+            <div class="service-sector-badge"><i class="fa-solid fa-landmark"></i> Public &amp; Private</div>
+          </div>
+          <div class="service-content">
+            <h3>Government &amp; Private Sector</h3>
+            <p>Supporting public infrastructure, hospital and bridge works, and private construction requirements with reliable supply.</p>
+            <ul class="service-list">
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Government hospitals</li>
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Public infrastructure</li>
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Bridge projects</li>
+              <li><span class="service-check"><i class="fa-solid fa-check"></i></span> Government &amp; private construction projects</li>
+            </ul>
+            <div class="service-tags">TMT Steel • Cement • Structural Steel • Sheets • Paints</div>
+            <a href="#contact" class="btn btn-navy btn-sm service-cta" onclick="prefillEnquiry('Government', 'Multiple Products', 'Government & Private Sector Supply Enquiry')">
+              <span>Enquire Now</span> <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+          <span class="service-bottom-bar" aria-hidden="true"></span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       PROJECTS SECTION (PREMIUM ANIMATED EDITION)
+       ======================================================================== -->
+  <section class="section-padding bg-warm projects-section" id="projects">
+    <div class="showcase-bg-grid" aria-hidden="true"></div>
+    <div class="container projects-container">
+      <div class="showcase-header reveal">
+        <div class="showcase-header-copy">
+          <span class="section-tag tag-animated">
+            <span class="tag-pulse" aria-hidden="true"></span>
+            Project Sectors
+          </span>
+          <h2 class="section-title">OUR PROJECT EXPERIENCE.</h2>
+          <p class="section-subtitle">Explore the construction sectors supported by SR Steels across public infrastructure, residential, and commercial developments.</p>
+        </div>
+        <div class="portfolio-pill">
+          <i class="fa-solid fa-helmet-safety"></i>
+          <div>
+            <strong>Multi-Sector Supply</strong>
+            <span>Hospitals • Bridges • Towers • Commercial</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-controls-bar reveal">
+        <div class="project-filters" id="projectFilters">
+          <button type="button" class="proj-filter-btn active" data-filter="All">All Sectors</button>
+          {% for sector in project_sectors %}
+          <button type="button" class="proj-filter-btn" data-filter="{{ sector }}">{{ sector }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mobile-swipe-hint" aria-hidden="true">
+        <span>Swipe gallery</span>
+        <i class="fa-solid fa-arrow-right-long"></i>
+      </div>
+
+      <div class="projects-grid" id="projectsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       CONTACT US SECTION (PREMIUM ANIMATED EDITION)
+       ======================================================================== -->
+  <section class="section-padding contact-section" id="contact">
+    <div class="contact-bg-orb" aria-hidden="true"></div>
+    <div class="container contact-container">
+      <div class="reveal">
+        <span class="section-tag tag-animated">
+          <span class="tag-pulse" aria-hidden="true"></span>
+          Contact Us
+        </span>
+        <h2 class="section-title">LET'S BUILD SOMETHING STRONGER TOGETHER.</h2>
+        <p class="section-subtitle">Connect with {{ site_settings.company_name }} in {{ site_settings.city_state }} for product quotes, brand availability, and project supply assistance.</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-info-card reveal">
+          <div class="contact-card-grid-bg" aria-hidden="true"></div>
+          <div class="contact-card-glow" aria-hidden="true"></div>
+
+          <div class="contact-card-head">
+            <div>
+              <h3>{{ site_settings.company_name }}</h3>
+              <p>Serving builders, contractors and homeowners in {{ site_settings.city_state }} since {{ site_settings.established_year }}.</p>
+            </div>
+            <span class="contact-live-badge"><span class="tag-pulse" aria-hidden="true"></span> {{ site_settings.city_state }}</span>
+          </div>
+
+          <div class="contact-detail-list">
+            <div class="contact-detail-item">
+              <div class="contact-icon-box"><i class="fa-solid fa-user-tie"></i></div>
+              <div class="contact-detail-copy">
+                <strong>{{ site_settings.proprietor_name }}</strong>
+                <span>Managing Director • {{ site_settings.company_name }}</span>
+              </div>
+            </div>
+
+            <a href="tel:{{ tel_href }}" class="contact-detail-item contact-detail-link" aria-label="Call {{ site_settings.primary_phone }}">
+              <div class="contact-icon-box"><i class="fa-solid fa-phone"></i></div>
+              <div class="contact-detail-copy">
+                <strong>Phone</strong>
+                <span>{{ site_settings.primary_phone }}</span>
+              </div>
+              <span class="contact-link-arrow" aria-hidden="true"><i class="fa-solid fa-phone-volume"></i></span>
+            </a>
+
+            <a href="https://wa.me/{{ whatsapp_digits }}?text={{ site_settings.whatsapp_greeting|urlencode }}" target="_blank" rel="noopener noreferrer" class="contact-detail-item contact-detail-link" aria-label="Chat on WhatsApp {{ site_settings.whatsapp_number }}">
+              <div class="contact-icon-box"><i class="fa-brands fa-whatsapp"></i></div>
+              <div class="contact-detail-copy">
+                <strong>WhatsApp</strong>
+                <span>{{ site_settings.whatsapp_number }}</span>
+              </div>
+              <span class="contact-link-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+            </a>
+
+            <a href="mailto:{{ site_settings.email }}" class="contact-detail-item contact-detail-link" aria-label="Email {{ site_settings.email }}">
+              <div class="contact-icon-box"><i class="fa-solid fa-envelope"></i></div>
+              <div class="contact-detail-copy">
+                <strong>Email</strong>
+                <span>{{ site_settings.email }}</span>
+              </div>
+              <span class="contact-link-arrow" aria-hidden="true"><i class="fa-solid fa-paper-plane"></i></span>
+            </a>
+
+            <a href="{{ maps_url }}" target="_blank" rel="noopener noreferrer" class="contact-detail-item contact-detail-link" aria-label="Open {{ site_settings.address }} in Google Maps">
+              <div class="contact-icon-box"><i class="fa-solid fa-location-dot"></i></div>
+              <div class="contact-detail-copy">
+                <strong>Location</strong>
+                <span>{{ site_settings.address }}</span>
+              </div>
+              <span class="contact-link-arrow" aria-hidden="true"><i class="fa-solid fa-diamond-turn-right"></i></span>
+            </a>
+          </div>
+
+          <div class="quick-contact-btns">
+            <a href="tel:{{ tel_href }}" class="quick-btn call"><i class="fa-solid fa-phone"></i> Call Now</a>
+            <a href="https://wa.me/{{ whatsapp_digits }}?text={{ site_settings.whatsapp_greeting|urlencode }}" target="_blank" rel="noopener noreferrer" class="quick-btn wa"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            <a href="mailto:{{ site_settings.email }}" class="quick-btn mail"><i class="fa-solid fa-envelope"></i> Email Us</a>
+            <a href="{{ maps_url }}" target="_blank" rel="noopener noreferrer" class="quick-btn map"><i class="fa-solid fa-location-dot"></i> Directions</a>
+          </div>
+
+          <div class="map-frame-wrap">
+            <iframe
+              class="map-frame"
+              title="{{ site_settings.company_name }} Location on Google Maps"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              src="{{ maps_embed_url }}">
+            </iframe>
+            <a href="{{ maps_url }}" target="_blank" rel="noopener noreferrer" class="map-open-pill">
+              <i class="fa-solid fa-location-arrow"></i>
+              <span>Open in Google Maps</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="contact-form-box reveal">
+          <span class="contact-form-top-bar" aria-hidden="true"></span>
+          <div class="form-header-row">
+            <div>
+              <h3 class="form-heading">Request a Quote</h3>
+              <p class="form-sub">Send your material requirement directly to <strong>{{ site_settings.email }}</strong> for pricing and dispatch availability.</p>
+            </div>
+            <span class="form-badge-pill"><i class="fa-solid fa-bolt"></i> Fast Quote</span>
+          </div>
+
+          <form id="enquiryForm" novalidate>
+            {% csrf_token %}
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="fullName">Full Name <span>*</span></label>
+                <input type="text" id="fullName" name="fullName" class="form-control" placeholder="Enter full name" required />
+                <span class="error-msg" id="err-fullName"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="companyName">Company Name</label>
+                <input type="text" id="companyName" name="companyName" class="form-control" placeholder="Enter company name" />
+                <span class="error-msg"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="mobileNumber">Mobile Number <span>*</span></label>
+                <input type="tel" id="mobileNumber" name="mobileNumber" class="form-control" placeholder="10-digit mobile number" required />
+                <span class="error-msg" id="err-mobileNumber"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="emailAddress">Email Address <span>*</span></label>
+                <input type="email" id="emailAddress" name="emailAddress" class="form-control" placeholder="Enter email address" required />
+                <span class="error-msg" id="err-emailAddress"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="projectType">Project Type <span>*</span></label>
+                <select id="projectType" name="projectType" class="form-control" required>
+                  <option value="">Select Project Type</option>
+                  <option value="Residential">Residential</option>
+                  <option value="Commercial">Commercial</option>
+                  <option value="Industrial">Industrial</option>
+                  <option value="Government">Government</option>
+                  <option value="Private Sector">Private Sector</option>
+                  <option value="Other">Other</option>
+                </select>
+                <span class="error-msg" id="err-projectType"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="productInterested">Product Interested In <span>*</span></label>
+                <select id="productInterested" name="productInterested" class="form-control" required>
+                  <option value="">Select Product</option>
+                  {% for cat in categories %}
+                  <option value="{{ cat.name }}">{{ cat.name }}</option>
+                  {% endfor %}
+                  <option value="Multiple Products">Multiple Products</option>
+                  <option value="Other">Other</option>
+                </select>
+                <span class="error-msg" id="err-productInterested"></span>
+              </div>
+
+              <div class="form-group full">
+                <label for="quantityReq">Quantity / Requirement</label>
+                <input type="text" id="quantityReq" name="quantityReq" class="form-control" placeholder="Specify brands, dimensions, or quantities" />
+              </div>
+
+              <div class="form-group full">
+                <label for="message">Message <span>*</span></label>
+                <textarea id="message" name="message" rows="4" class="form-control" placeholder="Share your project details..." required></textarea>
+                <span class="error-msg" id="err-message"></span>
+              </div>
+
+              <div class="form-group full">
+                <button type="submit" class="btn btn-gold submit-shimmer" id="submitBtn">
+                  <span>Send Enquiry</span>
+                  <i class="fa-solid fa-paper-plane"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-status" id="formStatus"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col-about">
+          <a href="#home" class="brand-wrap">
+            <div class="brand-logo-box">
+              <img src="{% static 'images/logo.webp' %}" alt="SR Group Official Logo" loading="lazy" decoding="async" />
+            </div>
+            <div class="brand-text">
+              <span class="brand-name">{{ site_settings.company_name|upper }}</span>
+              <span class="brand-since">Since {{ site_settings.established_year }}</span>
+            </div>
+          </a>
+          <p class="footer-desc">
+            Established in {{ site_settings.established_year }} in {{ site_settings.city_state }}, {{ site_settings.company_name }} is a dependable construction materials supplier serving builders, contractors, and homeowners. We supply cement, primary and secondary TMT steel, GFRP bars, structural steel, complete sheet solutions, and architectural paints from recognised brands for residential, commercial, industrial, government, and private-sector projects.
+          </p>
+        </div>
+
+        <div class="footer-col-links">
+          <h4>Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#products">Products</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#contact">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col-products">
+          <h4>Products</h4>
+          <ul class="footer-links">
+            {% for cat in categories %}
+            <li><a href="#products" onclick="filterCategoryFromHome('{{ cat.name|escapejs }}')">{{ cat.name }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="footer-col-contact">
+          <h4>Contact Details</h4>
+          <ul class="footer-contact">
+            <li><i class="fa-solid fa-user-tie"></i> <span>{{ site_settings.proprietor_name }} • Managing Director</span></li>
+            <li><a href="tel:{{ tel_href }}" class="footer-contact-link"><i class="fa-solid fa-phone"></i> <span>{{ site_settings.primary_phone }}</span></a></li>
+            <li><a href="https://wa.me/{{ whatsapp_digits }}?text={{ site_settings.whatsapp_greeting|urlencode }}" target="_blank" rel="noopener noreferrer" class="footer-contact-link"><i class="fa-brands fa-whatsapp"></i> <span>{{ site_settings.whatsapp_number }}</span></a></li>
+            <li><a href="mailto:{{ site_settings.email }}" class="footer-contact-link"><i class="fa-solid fa-envelope"></i> <span>{{ site_settings.email }}</span></a></li>
+            <li><a href="{{ maps_url }}" target="_blank" rel="noopener noreferrer" class="footer-contact-link"><i class="fa-solid fa-location-dot"></i> <span>{{ site_settings.address }}</span></a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="currentYear"></span> {{ site_settings.company_name }}. All Rights Reserved.</span>
+        <span>{{ site_settings.city_state }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Business WhatsApp, Phone & Map Quick Action Dock -->
+  <div class="floating-contact-dock" aria-label="Direct Contact Actions">
+    <a href="https://wa.me/{{ whatsapp_digits }}?text={{ site_settings.whatsapp_greeting|urlencode }}" target="_blank" rel="noopener noreferrer" class="fab-btn fab-whatsapp" aria-label="Chat with {{ site_settings.company_name }} on WhatsApp">
+      <span class="fab-tooltip">WhatsApp Us</span>
+      <span class="fab-ring" aria-hidden="true"></span>
+      <i class="fa-brands fa-whatsapp"></i>
+      <span class="fab-label">WhatsApp</span>
+    </a>
+    <a href="tel:{{ tel_href }}" class="fab-btn fab-phone" aria-label="Call {{ site_settings.company_name }} at {{ site_settings.primary_phone }}">
+      <span class="fab-tooltip">Call {{ site_settings.primary_phone }}</span>
+      <span class="fab-ring" aria-hidden="true"></span>
+      <i class="fa-solid fa-phone"></i>
+      <span class="fab-label">Call</span>
+    </a>
+    <a href="{{ maps_url }}" target="_blank" rel="noopener noreferrer" class="fab-btn fab-maps" aria-label="Open {{ site_settings.company_name }} location in Google Maps">
+      <span class="fab-tooltip">Directions</span>
+      <i class="fa-solid fa-location-dot"></i>
+      <span class="fab-label">Location</span>
+    </a>
+  </div>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to Top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <!-- ========================================================================
+       MODALS
+       ======================================================================== -->
+  <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="closeProductModal" aria-label="Close Modal"><i class="fa-solid fa-xmark"></i></button>
+      <div class="modal-body-grid" id="productModalContent"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="projectModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="closeProjectModal" aria-label="Close Modal"><i class="fa-solid fa-xmark"></i></button>
+      <div id="projectModalContent"></div>
+    </div>
+  </div>
+
+  <script id="siteSettingsSeed" type="application/json">{{ site_settings_json|safe }}</script>
+  <script id="productsSeed" type="application/json">{{ products_json|safe }}</script>
+  <script id="projectsSeed" type="application/json">{{ projects_json|safe }}</script>
+
+  <script>
+    /* ============================================================================
+   0. FAST BRAND INTRO CONTROLLER (750ms first visit, instant on repeat visits)
+   ============================================================================ */
+(function initBrandIntro() {
+  const introOverlay = document.getElementById("introOverlay");
+  const introSkipBtn = document.getElementById("introSkipBtn");
+  if (!introOverlay) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let alreadySeen = false;
+  try {
+    alreadySeen = sessionStorage.getItem("srIntroSeen") === "1";
+  } catch (e) {}
+
+  if (reducedMotion || alreadySeen) {
+    introOverlay.style.display = "none";
+    introOverlay.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("intro-active");
+    return;
+  }
+
+  let dismissed = false;
+  function dismissIntro() {
+    if (dismissed) return;
+    dismissed = true;
+    try {
+      sessionStorage.setItem("srIntroSeen", "1");
+    } catch (e) {}
+    introOverlay.classList.add("is-leaving");
+    introOverlay.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("intro-active");
+    setTimeout(() => {
+      introOverlay.style.display = "none";
+    }, 650);
+  }
+
+  const timer = setTimeout(dismissIntro, 750);
+  if (introSkipBtn) {
+    introSkipBtn.addEventListener("click", () => {
+      clearTimeout(timer);
+      dismissIntro();
+    });
+  }
+})();
+
+/* ============================================================================
+   1. BACKEND DATA, CSRF & TELEMETRY CONFIGURATION
+   ============================================================================ */
+const SITE_SETTINGS = JSON.parse(document.getElementById("siteSettingsSeed")?.textContent || "{}");
+
+const EMAIL_CONFIG = {
+  PUBLIC_KEY: "YOUR_EMAILJS_PUBLIC_KEY",
+  SERVICE_ID: "YOUR_EMAILJS_SERVICE_ID",
+  TEMPLATE_ID: "YOUR_EMAILJS_TEMPLATE_ID",
+  RECIPIENT_EMAIL: SITE_SETTINGS.email || "srsteels02@gmail.com"
+};
+
+if (typeof emailjs !== "undefined" && EMAIL_CONFIG.PUBLIC_KEY !== "YOUR_EMAILJS_PUBLIC_KEY") {
+  emailjs.init({ publicKey: EMAIL_CONFIG.PUBLIC_KEY });
+}
+
+function getCsrfToken() {
+  const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+  if (match) return decodeURIComponent(match[1]);
+  const input = document.querySelector("[name=csrfmiddlewaretoken]");
+  return input ? input.value : "";
+}
+
+function getDeviceType() {
+  return window.innerWidth <= 768 ? "mobile" : "desktop";
+}
+
+function getTrafficSource() {
+  try {
+    if (document.referrer) {
+      return new URL(document.referrer).hostname || "direct";
+    }
+  } catch (e) {}
+  return "direct";
+}
+
+function trackEvent(payload) {
+  try {
+    fetch("/api/track/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": getCsrfToken()
+      },
+      body: JSON.stringify({
+        device: getDeviceType(),
+        source: getTrafficSource(),
+        ...payload
+      }),
+      keepalive: true
+    }).catch(() => {});
+  } catch (e) {}
+}
+
+function escHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/* ============================================================================
+   2. CENTRAL PRODUCT DATA STRUCTURE (FROM DJANGO BACKEND)
+   ============================================================================ */
+const PRODUCTS_DATA = JSON.parse(document.getElementById("productsSeed")?.textContent || "[]");
+
+/* ============================================================================
+   3. CENTRAL PROJECT DATA STRUCTURE (FROM DJANGO BACKEND)
+   ============================================================================ */
+const PROJECTS_DATA = JSON.parse(document.getElementById("projectsSeed")?.textContent || "[]");
+
+/* ============================================================================
+   4. NAVIGATION, SCROLL STATE & MOBILE MENU
+   ============================================================================ */
+const header = document.getElementById("header");
+const hamburger = document.getElementById("hamburger");
+const navMenu = document.getElementById("navMenu");
+const navLinks = document.querySelectorAll(".nav-link");
+const backToTop = document.getElementById("backToTop");
+const heroSection = document.querySelector("[data-parallax-hero]");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let scrollTicking = false;
+function updateOnScroll() {
+  scrollTicking = false;
+  const y = window.scrollY;
+  const scrolled = y > 50;
+  header.classList.toggle("scrolled", scrolled);
+  backToTop.classList.toggle("visible", scrolled);
+
+  if (heroSection && !prefersReducedMotion) {
+    const rect = heroSection.getBoundingClientRect();
+    if (rect.bottom > 0 && rect.top < window.innerHeight) {
+      const offset = Math.min(Math.max(-rect.top * 0.16, -45), 45);
+      document.documentElement.style.setProperty("--parallax-y", `${offset.toFixed(1)}px`);
+    }
+  }
+}
+
+window.addEventListener("scroll", () => {
+  if (!scrollTicking) {
+    scrollTicking = true;
+    requestAnimationFrame(updateOnScroll);
+  }
+}, { passive: true });
+
+const navSectionIds = ["home", "about", "products", "services", "projects", "contact"];
+const navSectionObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      navLinks.forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === `#${id}`);
+      });
+    }
+  });
+}, { rootMargin: "-35% 0px -55% 0px", threshold: 0 });
+
+navSectionIds.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) navSectionObserver.observe(el);
+});
+
+const navBackdrop = document.getElementById("navBackdrop");
+function setMobileNavOpen(open) {
+  hamburger.classList.toggle("active", open);
+  hamburger.setAttribute("aria-expanded", open ? "true" : "false");
+  navMenu.classList.toggle("open", open);
+  if (navBackdrop) navBackdrop.classList.toggle("open", open);
+  document.body.classList.toggle("nav-open", open);
+}
+
+hamburger.addEventListener("click", () => {
+  setMobileNavOpen(!navMenu.classList.contains("open"));
+});
+
+if (navBackdrop) {
+  navBackdrop.addEventListener("click", () => setMobileNavOpen(false));
+}
+
+navMenu.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    setMobileNavOpen(false);
+  });
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && navMenu.classList.contains("open")) {
+    setMobileNavOpen(false);
+  }
+});
+
+backToTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+document.getElementById("currentYear").textContent = new Date().getFullYear();
+
+/* ============================================================================
+   5. HERO CAROUSEL SLIDER, PROGRESS BAR, PARALLAX & TRUST STRIP
+   ============================================================================ */
+const SLIDE_DURATION = 6000;
+const slides = document.querySelectorAll(".hero-slide");
+const dots = document.querySelectorAll(".hero-dot");
+const heroProgress = document.getElementById("heroProgress");
+const trustStrip = document.getElementById("trustStrip");
+
+let currentSlide = 0;
+let slideTimer;
+
+function ensureSlideLoaded(slideEl) {
+  if (!slideEl) return;
+  const bgEl = slideEl.querySelector(".hero-bg[data-bg]");
+  if (bgEl && bgEl.dataset.bg) {
+    bgEl.style.backgroundImage = `url('${bgEl.dataset.bg}')`;
+    bgEl.removeAttribute("data-bg");
+  }
+}
+
+function resetProgressBar() {
+  if (!heroProgress) return;
+  heroProgress.style.transition = "none";
+  heroProgress.style.width = "0%";
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      heroProgress.style.transition = `width ${SLIDE_DURATION}ms linear`;
+      heroProgress.style.width = "100%";
+    });
+  });
+}
+
+function goToSlide(idx) {
+  const nextIdx = (idx + slides.length) % slides.length;
+  ensureSlideLoaded(slides[nextIdx]);
+  slides[currentSlide].classList.remove("active");
+  dots[currentSlide].classList.remove("active");
+  currentSlide = nextIdx;
+  slides[currentSlide].classList.add("active");
+  dots[currentSlide].classList.add("active");
+  resetProgressBar();
+  // Preload the upcoming slide ahead of the next transition
+  ensureSlideLoaded(slides[(currentSlide + 1) % slides.length]);
+}
+
+function startAutoSlide() {
+  clearInterval(slideTimer);
+  resetProgressBar();
+  slideTimer = setInterval(() => goToSlide(currentSlide + 1), SLIDE_DURATION);
+}
+
+window.addEventListener("load", () => {
+  const preloadNext = () => ensureSlideLoaded(slides[1]);
+  if ("requestIdleCallback" in window) {
+    requestIdleCallback(preloadNext, { timeout: 1500 });
+  } else {
+    setTimeout(preloadNext, 800);
+  }
+}, { once: true });
+
+document.getElementById("nextSlide").addEventListener("click", () => {
+  goToSlide(currentSlide + 1);
+  startAutoSlide();
+});
+
+document.getElementById("prevSlide").addEventListener("click", () => {
+  goToSlide(currentSlide - 1);
+  startAutoSlide();
+});
+
+dots.forEach(dot => {
+  dot.addEventListener("click", () => {
+    goToSlide(Number(dot.dataset.slide));
+    startAutoSlide();
+  });
+});
+
+if (trustStrip) {
+  const trustObserver = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  trustObserver.observe(trustStrip);
+}
+
+startAutoSlide();
+
+/* ============================================================================
+   6. PRODUCT CATALOGUE FILTERING, SEARCH & DETAIL MODAL
+   ============================================================================ */
+const productsGrid = document.getElementById("productsGrid");
+const categoryTabs = document.querySelectorAll(".cat-tab");
+const brandFilter = document.getElementById("brandFilter");
+const productSearch = document.getElementById("productSearch");
+const cementGuideBanner = document.getElementById("cementGuideBanner");
+let activeCategory = "All";
+
+function matchesCategoryFilter(item, category) {
+  if (category === "All") return true;
+  if (item.category === category) return true;
+  if (category === "Structural Steel" && (item.subCategory || "").toLowerCase().includes("structural steel")) {
+    return true;
+  }
+  return false;
+}
+
+function populateBrandFilter(category) {
+  const list = category === "All" ? PRODUCTS_DATA : PRODUCTS_DATA.filter(p => matchesCategoryFilter(p, category));
+  const brands = [...new Set(list.map(p => p.brand))];
+  brandFilter.innerHTML = `<option value="All">All Brands</option>` +
+    brands.map(b => `<option value="${escHtml(b)}">${escHtml(b)}</option>`).join("");
+}
+
+const productsSection = document.getElementById("products");
+
+function renderProducts() {
+  const brandVal = brandFilter.value;
+  const query = productSearch.value.trim().toLowerCase();
+
+  cementGuideBanner.style.display = (activeCategory === "All" || activeCategory === "Cement") ? "grid" : "none";
+  if (productsSection) {
+    productsSection.classList.toggle("is-cement-active", activeCategory === "Cement");
+  }
+
+  const filtered = PRODUCTS_DATA.filter(item => {
+    const matchCat = matchesCategoryFilter(item, activeCategory);
+    const matchBrand = brandVal === "All" || item.brand === brandVal;
+    const specsText = Object.entries(item.specs || {}).map(([k, v]) => `${k} ${v}`).join(" ").toLowerCase();
+    const matchSearch = !query ||
+      item.name.toLowerCase().includes(query) ||
+      item.brand.toLowerCase().includes(query) ||
+      item.description.toLowerCase().includes(query) ||
+      (item.subCategory || "").toLowerCase().includes(query) ||
+      specsText.includes(query) ||
+      item.variants.some(v => v.toLowerCase().includes(query));
+    return matchCat && matchBrand && matchSearch;
+  });
+
+  const catalogCountNum = document.getElementById("catalogCountNum");
+  if (catalogCountNum) {
+    catalogCountNum.textContent = filtered.length;
+  }
+
+  if (!filtered.length) {
+    productsGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;background:#fff;border-radius:14px;border:1px solid var(--border-subtle);">
+      <h4>No matching products found</h4>
+    </div>`;
+    return;
+  }
+
+  productsGrid.innerHTML = filtered.map((p, idx) => `
+    <article class="product-card" style="--card-idx:${Math.min(idx, 12)}">
+      <div class="product-img-box">
+        <div class="product-badges">
+          <span class="product-badge">${escHtml(p.category)}</span>
+          ${p.subCategory && p.subCategory !== p.category ? `<span class="product-badge sub-badge">${escHtml(p.subCategory)}</span>` : ""}
+        </div>
+        <img src="${escHtml(p.image)}" alt="${escHtml(p.name)}" loading="lazy" decoding="async" />
+      </div>
+      <div class="product-body">
+        <div class="product-brand">${escHtml(p.brand)}</div>
+        <h3 class="product-title">${escHtml(p.name)}</h3>
+        <p class="product-desc">${escHtml(p.description)}</p>
+        <div class="product-variants">
+          ${(p.variants || []).map(v => `<span class="variant-pill">${escHtml(v)}</span>`).join("")}
+        </div>
+        <div class="product-actions">
+          <button type="button" class="btn btn-outline-navy btn-sm" data-product-details="${escHtml(p.id)}">Details</button>
+          <button type="button" class="btn btn-gold btn-sm" data-product-enquire="${escHtml(p.id)}">Enquire Now</button>
+        </div>
+      </div>
+      <span class="product-bottom-bar" aria-hidden="true"></span>
+    </article>
+  `).join("");
+}
+
+productsGrid.addEventListener("click", (e) => {
+  const detailBtn = e.target.closest("[data-product-details]");
+  if (detailBtn) {
+    openProductModal(detailBtn.dataset.productDetails);
+    return;
+  }
+  const enquireBtn = e.target.closest("[data-product-enquire]");
+  if (enquireBtn) {
+    const p = PRODUCTS_DATA.find(item => item.id === enquireBtn.dataset.productEnquire);
+    if (p) enquireProduct(p.category, `${p.brand} - ${p.name}`);
+  }
+});
+
+categoryTabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    categoryTabs.forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    activeCategory = tab.dataset.category;
+    populateBrandFilter(activeCategory);
+    renderProducts();
+  });
+});
+
+brandFilter.addEventListener("change", renderProducts);
+productSearch.addEventListener("input", renderProducts);
+
+function filterCategoryFromHome(category) {
+  categoryTabs.forEach(t => t.classList.toggle("active", t.dataset.category === category));
+  activeCategory = category;
+  populateBrandFilter(category);
+  renderProducts();
+}
+
+const productModal = document.getElementById("productModal");
+const productModalContent = document.getElementById("productModalContent");
+
+function openProductModal(id) {
+  const p = PRODUCTS_DATA.find(item => item.id === id);
+  if (!p) return;
+  trackEvent({
+    event_type: "product_view",
+    detail: `${p.brand} - ${p.name}`,
+    category_or_sector: p.category,
+    product_db_id: p.db_id
+  });
+  const rows = Object.entries(p.specs || {}).map(([k, v]) => `<tr><th>${escHtml(k)}</th><td>${escHtml(v)}</td></tr>`).join("");
+  productModalContent.innerHTML = `
+    <div class="modal-img-col">
+      <div class="modal-img-frame">
+        <img src="${escHtml(p.image)}" alt="${escHtml(p.name)}" decoding="async" />
+      </div>
+      <div class="modal-img-caption">
+        <span class="modal-brand-chip">${escHtml(p.brand)}</span>
+        <span class="modal-cat-chip">${escHtml(p.subCategory && p.subCategory !== p.category ? `${p.category} • ${p.subCategory}` : p.category)}</span>
+      </div>
+    </div>
+    <div class="modal-info-col">
+      <span class="section-tag" style="margin-bottom:6px;">${escHtml(p.category)} • ${escHtml(p.subCategory || p.category)}</span>
+      <h3 style="font-size:1.5rem;margin-bottom:10px;">${escHtml(p.name)}</h3>
+      <p style="font-size:0.92rem;color:#4B5563;margin-bottom:12px;">${escHtml(p.description)}</p>
+      <p style="font-size:0.88rem;"><strong>Applications:</strong> ${escHtml(p.applications)}</p>
+      <table class="spec-table"><tbody>${rows}</tbody></table>
+      <button type="button" class="btn btn-gold" style="width:100%;" data-modal-enquire="${escHtml(p.id)}">
+        Enquire Now <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  `;
+  const modalEnquireBtn = productModalContent.querySelector("[data-modal-enquire]");
+  if (modalEnquireBtn) {
+    modalEnquireBtn.addEventListener("click", () => {
+      closeModal(productModal);
+      enquireProduct(p.category, `${p.brand} - ${p.name}`);
+    });
+  }
+  productModal.classList.add("open");
+}
+
+function enquireProduct(category, label) {
+  prefillEnquiry("", category, `Enquiry for: ${label}`);
+  document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+}
+
+function prefillEnquiry(projectType, productCategory, reqText) {
+  if (projectType) document.getElementById("projectType").value = projectType;
+  if (productCategory) document.getElementById("productInterested").value = productCategory;
+  if (reqText) document.getElementById("quantityReq").value = reqText;
+}
+
+populateBrandFilter("All");
+renderProducts();
+
+(function applyUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const catParam = params.get("category");
+  const prodParam = params.get("product");
+  const reqParam = params.get("req");
+  if (catParam) {
+    filterCategoryFromHome(catParam);
+  }
+  if (prodParam || reqParam) {
+    prefillEnquiry("", prodParam || "", reqParam || "");
+  }
+})();
+
+/* ============================================================================
+   7. PROJECTS FILTERING & GALLERY MODAL
+   ============================================================================ */
+const projectsGrid = document.getElementById("projectsGrid");
+const projectFilterBtns = document.querySelectorAll(".proj-filter-btn");
+const projectModal = document.getElementById("projectModal");
+const projectModalContent = document.getElementById("projectModalContent");
+
+let activeProjectFilter = "All";
+let modalProject = null;
+let modalImgIdx = 0;
+
+function bindProjectSpotlights() {
+  if (prefersReducedMotion || !window.matchMedia("(pointer: fine)").matches) return;
+  projectsGrid.querySelectorAll(".project-card").forEach(card => {
+    let rafId = null;
+    card.addEventListener("pointermove", e => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        card.style.setProperty("--mx", `${x.toFixed(1)}px`);
+        card.style.setProperty("--my", `${y.toFixed(1)}px`);
+      });
+    });
+  });
+}
+
+function renderProjects() {
+  const list = activeProjectFilter === "All"
+    ? PROJECTS_DATA
+    : PROJECTS_DATA.filter(p => p.category === activeProjectFilter);
+
+  projectsGrid.innerHTML = list.map((proj, idx) => `
+    <article class="project-card" style="--card-idx:${idx}" data-project-id="${escHtml(proj.id)}">
+      <img src="${escHtml((proj.images && proj.images[0]) || "")}" alt="${escHtml(proj.title)}" loading="lazy" decoding="async" />
+      <div class="project-overlay">
+        <span class="project-cat-label">${escHtml(proj.category)}</span>
+        <h3>${escHtml(proj.title)}</h3>
+        <p>${escHtml(proj.description)}</p>
+        <span class="project-view-btn">View Project <i class="fa-solid fa-arrow-right"></i></span>
+      </div>
+      <span class="project-bottom-bar" aria-hidden="true"></span>
+    </article>
+  `).join("");
+  bindProjectSpotlights();
+}
+
+projectsGrid.addEventListener("click", (e) => {
+  const card = e.target.closest("[data-project-id]");
+  if (card) openProjectModal(card.dataset.projectId);
+});
+
+projectFilterBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    projectFilterBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeProjectFilter = btn.dataset.filter;
+    renderProjects();
+  });
+});
+
+function openProjectModal(id) {
+  modalProject = PROJECTS_DATA.find(p => p.id === id);
+  if (!modalProject) return;
+  modalImgIdx = 0;
+  trackEvent({
+    event_type: "project_view",
+    detail: `${modalProject.title} · Project Gallery Lightbox`,
+    category_or_sector: modalProject.category,
+    project_db_id: modalProject.db_id
+  });
+  renderProjectModal();
+  projectModal.classList.add("open");
+}
+
+function renderProjectModal() {
+  const imgs = modalProject.images || [];
+  const hasMulti = imgs.length > 1;
+  const thumbs = hasMulti
+    ? `<div class="gallery-thumbs">${imgs.map((src, i) => `
+        <img src="${escHtml(src)}" alt="${escHtml(modalProject.title)} Image ${i + 1}" class="gallery-thumb ${i === modalImgIdx ? "active" : ""}" onclick="setProjectImg(${i})" />
+      `).join("")}</div>`
+    : "";
+
+  projectModalContent.innerHTML = `
+    <div class="gallery-stage">
+      <img src="${escHtml(imgs[modalImgIdx] || "")}" alt="${escHtml(modalProject.title)}" />
+      ${hasMulti ? `
+        <span class="gallery-counter">${modalImgIdx + 1} / ${imgs.length}</span>
+        <button type="button" class="gallery-nav prev" onclick="stepProjectImg(-1)" aria-label="Previous Image"><i class="fa-solid fa-chevron-left"></i></button>
+        <button type="button" class="gallery-nav next" onclick="stepProjectImg(1)" aria-label="Next Image"><i class="fa-solid fa-chevron-right"></i></button>
+      ` : ""}
+    </div>
+    ${thumbs}
+    <div style="padding:24px 28px 32px;">
+      <span class="section-tag" style="margin-bottom:6px;">${escHtml(modalProject.category)}</span>
+      <h3 style="font-size:1.5rem;margin-bottom:10px;">${escHtml(modalProject.title)}</h3>
+      <p style="color:#4B5563;margin-bottom:12px;">${escHtml(modalProject.description)}</p>
+      <p style="font-size:0.9rem;margin-bottom:20px;"><strong>Materials Supplied:</strong> ${escHtml(modalProject.materials)}</p>
+      <button type="button" class="btn btn-gold btn-sm" id="projectModalEnquireBtn">
+        Enquire Now
+      </button>
+    </div>
+  `;
+  const projEnquireBtn = document.getElementById("projectModalEnquireBtn");
+  if (projEnquireBtn) {
+    projEnquireBtn.addEventListener("click", () => {
+      closeModal(projectModal);
+      prefillEnquiry("", "Multiple Products", `Project Enquiry: ${modalProject.title}`);
+      document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+    });
+  }
+}
+
+function stepProjectImg(delta) {
+  modalImgIdx = (modalImgIdx + delta + modalProject.images.length) % modalProject.images.length;
+  renderProjectModal();
+}
+
+function setProjectImg(i) {
+  modalImgIdx = i;
+  renderProjectModal();
+}
+
+function closeModal(el) {
+  el.classList.remove("open");
+}
+
+document.getElementById("closeProductModal").addEventListener("click", () => closeModal(productModal));
+document.getElementById("closeProjectModal").addEventListener("click", () => closeModal(projectModal));
+
+[productModal, projectModal].forEach(m => {
+  m.addEventListener("click", e => {
+    if (e.target === m) closeModal(m);
+  });
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeModal(productModal);
+    closeModal(projectModal);
+  }
+});
+
+renderProjects();
+
+/* ============================================================================
+   8. CONTACT FORM VALIDATION & EMAILJS SUBMISSION
+   ============================================================================ */
+const enquiryForm = document.getElementById("enquiryForm");
+const submitBtn = document.getElementById("submitBtn");
+const formStatus = document.getElementById("formStatus");
+
+function setErr(id, msg) {
+  const input = document.getElementById(id);
+  const span = document.getElementById(`err-${id}`);
+  if (msg) {
+    input.classList.add("error");
+    if (span) span.textContent = msg;
+  } else {
+    input.classList.remove("error");
+    if (span) span.textContent = "";
+  }
+}
+
+enquiryForm.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  formStatus.className = "form-status";
+  formStatus.textContent = "";
+
+  const fullName = document.getElementById("fullName").value.trim();
+  const companyName = document.getElementById("companyName").value.trim();
+  const mobileNumber = document.getElementById("mobileNumber").value.trim();
+  const emailAddress = document.getElementById("emailAddress").value.trim();
+  const projectType = document.getElementById("projectType").value;
+  const productInterested = document.getElementById("productInterested").value;
+  const quantityReq = document.getElementById("quantityReq").value.trim();
+  const message = document.getElementById("message").value.trim();
+
+  let ok = true;
+
+  if (fullName.length < 2) {
+    setErr("fullName", "Full name is required.");
+    ok = false;
+  } else setErr("fullName", "");
+
+  const digits = mobileNumber.replace(/\D/g, "");
+  if (!/^[6-9]\d{9}$/.test(digits)) {
+    setErr("mobileNumber", "Enter a valid 10-digit mobile number.");
+    ok = false;
+  } else setErr("mobileNumber", "");
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress)) {
+    setErr("emailAddress", "Enter a valid email address.");
+    ok = false;
+  } else setErr("emailAddress", "");
+
+  if (!projectType) {
+    setErr("projectType", "Select a project type.");
+    ok = false;
+  } else setErr("projectType", "");
+
+  if (!productInterested) {
+    setErr("productInterested", "Select a product.");
+    ok = false;
+  } else setErr("productInterested", "");
+
+  if (message.length < 4) {
+    setErr("message", "Please enter your message.");
+    ok = false;
+  } else setErr("message", "");
+
+  if (!ok) return;
+
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Sending...</span>`;
+
+  const waDigits = SITE_SETTINGS.whatsapp_digits || "918072862688";
+  const phoneDisplay = SITE_SETTINGS.primary_phone || "7010568668";
+  const phoneDigits = SITE_SETTINGS.tel_href || SITE_SETTINGS.phone_digits || "7010568668";
+  const recipientEmail = EMAIL_CONFIG.RECIPIENT_EMAIL;
+
+  try {
+    const res = await fetch("/api/enquiries/submit/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": getCsrfToken()
+      },
+      body: JSON.stringify({
+        full_name: fullName,
+        company_name: companyName,
+        mobile_number: digits,
+        email_address: emailAddress,
+        project_type: projectType,
+        product_interested: productInterested,
+        quantity_req: quantityReq,
+        message: message,
+        device: getDeviceType(),
+        source: "Website Quote Form"
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || "Submission failed");
+    }
+
+    if (
+      typeof emailjs !== "undefined" &&
+      EMAIL_CONFIG.PUBLIC_KEY !== "YOUR_EMAILJS_PUBLIC_KEY" &&
+      EMAIL_CONFIG.SERVICE_ID !== "YOUR_EMAILJS_SERVICE_ID" &&
+      EMAIL_CONFIG.TEMPLATE_ID !== "YOUR_EMAILJS_TEMPLATE_ID"
+    ) {
+      emailjs.send(
+        EMAIL_CONFIG.SERVICE_ID,
+        EMAIL_CONFIG.TEMPLATE_ID,
+        {
+          to_email: recipientEmail,
+          from_name: fullName,
+          company_name: companyName || "N/A",
+          mobile_number: digits,
+          reply_to: emailAddress,
+          project_type: projectType,
+          product_interested: productInterested,
+          quantity_req: quantityReq || "N/A",
+          message
+        }
+      ).catch(() => {});
+    }
+
+    const waText = encodeURIComponent(
+      `Hello ${SITE_SETTINGS.company_name || "SR Steels"},\nName: ${fullName}\nCompany: ${companyName || "N/A"}\nMobile: ${digits}\nEmail: ${emailAddress}\nProject: ${projectType}\nProduct: ${productInterested}\nRequirement: ${quantityReq || "N/A"}\nMessage: ${message}`
+    );
+    formStatus.className = "form-status success";
+    formStatus.innerHTML = `Thank you, <strong>${escHtml(fullName)}</strong>! Your enquiry has been received. You can also connect instantly via <a href="https://wa.me/${escHtml(waDigits)}?text=${waText}" target="_blank" rel="noopener noreferrer"><strong>WhatsApp</strong></a>, email <a href="mailto:${escHtml(recipientEmail)}"><strong>${escHtml(recipientEmail)}</strong></a>, or call <a href="tel:${escHtml(phoneDigits)}"><strong>${escHtml(phoneDisplay)}</strong></a>.`;
+    enquiryForm.reset();
+  } catch (err) {
+    formStatus.className = "form-status error";
+    formStatus.innerHTML = `${escHtml(err.message || "Unable to send enquiry automatically.")} Please email <a href="mailto:${escHtml(recipientEmail)}"><strong>${escHtml(recipientEmail)}</strong></a> or call <a href="tel:${escHtml(phoneDigits)}"><strong>${escHtml(phoneDisplay)}</strong></a>.`;
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = `<span>Send Enquiry</span> <i class="fa-solid fa-paper-plane"></i>`;
+  }
+});
+
+/* Track page view and direct contact clicks */
+trackEvent({
+  event_type: "page_view",
+  detail: document.title,
+  category_or_sector: "Home"
+});
+
+document.addEventListener("click", (e) => {
+  const link = e.target.closest("a[href]");
+  if (!link) return;
+  const href = link.getAttribute("href") || "";
+  if (href.startsWith("tel:")) {
+    trackEvent({
+      event_type: "call_click",
+      detail: `Call · ${SITE_SETTINGS.primary_phone || href.replace("tel:", "")}`,
+      category_or_sector: "Contact"
+    });
+  } else if (href.includes("wa.me")) {
+    trackEvent({
+      event_type: "whatsapp_click",
+      detail: `WhatsApp · ${SITE_SETTINGS.whatsapp_number || ""}`,
+      category_or_sector: "Contact"
+    });
+  } else if (href.startsWith("mailto:")) {
+    trackEvent({
+      event_type: "email_click",
+      detail: `Email · ${SITE_SETTINGS.email || href.replace("mailto:", "")}`,
+      category_or_sector: "Contact"
+    });
+  } else if (href.includes("google.com/maps")) {
+    trackEvent({
+      event_type: "location_click",
+      detail: `Maps · ${SITE_SETTINGS.city_state || "Location"}`,
+      category_or_sector: "Contact"
+    });
+  }
+});
+
+/* ============================================================================
+   9. INTERSECTION OBSERVER REVEALS & SHOWCASE INTERACTIVE ANIMATIONS
+   ============================================================================ */
+const observer = new IntersectionObserver((entries, obs) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("revealed");
+      obs.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.05 });
+
+document.querySelectorAll(".reveal, .reveal-stagger").forEach(el => observer.observe(el));
+
+/* Animated trust metric counters in Why Choose Us */
+function animateCounter(el, duration = 1250) {
+  const target = Number(el.dataset.target || 0);
+  const suffix = el.dataset.suffix || "";
+  if (prefersReducedMotion) {
+    el.textContent = `${target}${suffix}`;
+    return;
+  }
+
+  const startTime = performance.now();
+  function step(now) {
+    const progress = Math.min((now - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const value = Math.round(eased * target);
+    el.textContent = `${value}${suffix}`;
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+const whyMetricsEl = document.getElementById("whyMetrics");
+if (whyMetricsEl) {
+  const metricsObserver = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        whyMetricsEl.querySelectorAll(".why-counter").forEach(counter => animateCounter(counter));
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.25 });
+  metricsObserver.observe(whyMetricsEl);
+}
+
+/* Pointer-driven 3D tilt for Category cards & radial spotlight for Why cards */
+if (!prefersReducedMotion && window.matchMedia("(pointer: fine)").matches) {
+  document.querySelectorAll(".cat-card[data-tilt]").forEach(card => {
+    let rafId = null;
+    card.addEventListener("pointermove", e => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const rx = ((y / rect.height) - 0.5) * -7;
+      const ry = ((x / rect.width) - 0.5) * 7;
+
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        card.classList.add("is-interacted");
+        card.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+        card.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+        card.style.setProperty("--mx", `${x.toFixed(1)}px`);
+        card.style.setProperty("--my", `${y.toFixed(1)}px`);
+      });
+    });
+
+    card.addEventListener("pointerleave", () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    });
+  });
+
+  document.querySelectorAll(".why-card[data-spotlight]").forEach(card => {
+    let rafId = null;
+    card.addEventListener("pointermove", e => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        card.style.setProperty("--mx", `${x.toFixed(1)}px`);
+        card.style.setProperty("--my", `${y.toFixed(1)}px`);
+      });
+    });
+  });
+}
+
+/* Interactive About Us Heritage Timeline */
+const aboutTimeline = document.getElementById("aboutTimeline");
+if (aboutTimeline) {
+  const steps = Array.from(aboutTimeline.querySelectorAll(".timeline-step"));
+  let currentStep = 1;
+  let timelineTimer = null;
+
+  function setTimelineStep(stepNum) {
+    currentStep = stepNum;
+    const pct = (stepNum / steps.length) * 100;
+    aboutTimeline.style.setProperty("--timeline-progress", `${pct.toFixed(2)}%`);
+    steps.forEach((s, idx) => {
+      s.classList.toggle("is-active", idx + 1 === stepNum);
+    });
+  }
+
+  function startTimelineCycle() {
+    if (prefersReducedMotion) {
+      setTimelineStep(3);
+      return;
+    }
+    clearInterval(timelineTimer);
+    timelineTimer = setInterval(() => {
+      const next = (currentStep % steps.length) + 1;
+      setTimelineStep(next);
+    }, 3600);
+  }
+
+  steps.forEach((stepEl, idx) => {
+    const stepNum = idx + 1;
+    stepEl.addEventListener("mouseenter", () => {
+      clearInterval(timelineTimer);
+      setTimelineStep(stepNum);
+    });
+    stepEl.addEventListener("click", () => {
+      clearInterval(timelineTimer);
+      setTimelineStep(stepNum);
+    });
+  });
+
+  aboutTimeline.addEventListener("mouseleave", () => {
+    startTimelineCycle();
+  });
+
+  const timelineObserver = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        setTimelineStep(1);
+        startTimelineCycle();
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.25 });
+
+  timelineObserver.observe(aboutTimeline);
+}
+  </script>
+</body>
+</html>

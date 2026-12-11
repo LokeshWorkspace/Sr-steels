@@ -1,0 +1,539 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="{% static 'images/logo.jpeg' %}" type="image/jpeg" />
+  <title>SR Steels Admin — Operations & Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'admin/dashbaord.css' %}" />
+  <link rel="stylesheet" href="{% static 'admin/premium.css' %}" />
+</head>
+<body>
+  <div class="admin-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-header">
+          <div class="brand-logo">
+            <img src="{% static 'images/logo.jpeg' %}" alt="SR Steels Logo" />
+          </div>
+          <div class="brand-text">
+            <h1>SR STEELS ADMIN</h1>
+            <span>{{ site_settings.admin_subdomain }}</span>
+          </div>
+          <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close Menu">×</button>
+        </div>
+
+        <nav class="nav-menu" aria-label="Admin Navigation">
+          <a class="nav-item active" href="{% url 'admin_dashboard' %}" aria-current="page">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/>
+              </svg>
+            </span>
+            <span class="nav-label">Analytics & Overview</span>
+          </a>
+
+          <a class="nav-item" href="{% url 'admin_gallery' %}">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/>
+              </svg>
+            </span>
+            <span class="nav-label">Catalog & Gallery</span>
+            <span class="nav-badge" id="sidebarGalleryCount">{{ sidebar_gallery_total }}</span>
+          </a>
+
+          <a class="nav-item" href="{% url 'admin_quotes' %}">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </span>
+            <span class="nav-label">Quote Enquiries</span>
+            <span class="nav-badge amber" id="sidebarEnquiryCount">{{ sidebar_enquiry_count }}</span>
+          </a>
+
+          <a class="nav-item" href="{% url 'admin_settings' %}">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </span>
+            <span class="nav-label">Site & Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span>SR Steels · Hosur Live DB</span>
+        </div>
+        <a href="{% url 'home' %}" class="sidebar-btn outline">
+          Open SR Steels Site ↗
+        </a>
+        <a href="{% url 'admin_logout' %}" class="sidebar-btn ghost">Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu">
+            <span></span><span></span><span></span>
+          </button>
+          <div>
+            <h2 class="page-title">SR STEELS — OVERVIEW & ANALYTICS</h2>
+            <p class="page-subtitle">Live catalog, projects gallery, quote leads, and visitor activity for {{ site_settings.city_state }}</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="{% url 'admin_gallery' %}#product-catalog-section" class="btn-primary" style="text-decoration:none;">+ Manage Catalog</a>
+          <a href="{% url 'admin_gallery' %}#projects-gallery-section" class="btn-pill" style="text-decoration:none;">Projects Gallery</a>
+          <button class="btn-pill" id="refreshBtn">
+            <span class="refresh-icon">↻</span> Refresh
+          </button>
+          <div class="user-chip" title="{{ site_settings.email }}">
+            <span class="avatar-dot">SR</span>
+            <span class="user-email">{{ site_settings.email }}</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- KPI Grid -->
+      <div class="kpi-grid">
+        <article class="kpi-card stagger-item" style="--delay: 0ms;">
+          <span class="kpi-label">PRODUCT CATALOG</span>
+          <div class="kpi-value count-up" id="kpiProducts" data-target="0">0</div>
+          <p class="kpi-meta" id="kpiProductsMeta">0 visible on site</p>
+          <div class="kpi-accent-bar"></div>
+        </article>
+
+        <article class="kpi-card stagger-item" style="--delay: 60ms;">
+          <span class="kpi-label">CATALOG CATEGORIES</span>
+          <div class="kpi-value count-up" id="kpiCategories" data-target="0">0</div>
+          <p class="kpi-meta">Cement, Steel, Paints & more</p>
+          <div class="kpi-accent-bar"></div>
+        </article>
+
+        <article class="kpi-card stagger-item" style="--delay: 120ms;">
+          <span class="kpi-label">PROJECTS GALLERY</span>
+          <div class="kpi-value count-up" id="kpiProjects" data-target="0">0</div>
+          <p class="kpi-meta" id="kpiProjectsMeta">0 visible showcases</p>
+          <div class="kpi-accent-bar"></div>
+        </article>
+
+        <article class="kpi-card stagger-item" style="--delay: 180ms;">
+          <span class="kpi-label">QUOTE ENQUIRIES</span>
+          <div class="kpi-value count-up" id="kpiEnquiries" data-target="0">0</div>
+          <p class="kpi-meta" id="kpiEnquiriesMeta">0 new enquiries</p>
+          <div class="kpi-accent-bar green"></div>
+        </article>
+
+        <article class="kpi-card stagger-item" style="--delay: 240ms;">
+          <span class="kpi-label">PAGE & MODAL VIEWS</span>
+          <div class="kpi-value count-up" id="kpiViews" data-target="0">0</div>
+          <p class="kpi-meta" id="kpiViewsMeta">Product & Project views</p>
+          <div class="kpi-accent-bar"></div>
+        </article>
+
+        <article class="kpi-card stagger-item" style="--delay: 300ms;">
+          <span class="kpi-label">DIRECT CONTACTS</span>
+          <div class="kpi-value count-up" id="kpiDirect" data-target="0">0</div>
+          <p class="kpi-meta" id="kpiDirectMeta">Call & WhatsApp clicks</p>
+          <div class="kpi-accent-bar green"></div>
+        </article>
+      </div>
+
+      <!-- Quick Management Shortcuts -->
+      <section class="panel-card stagger-item" style="--delay: 330ms;">
+        <div class="panel-header" style="margin-bottom:14px;">
+          <div>
+            <h3>QUICK MANAGEMENT SECTIONS</h3>
+            <p>Jump straight to Product Catalog, Projects Gallery, Quote Enquiries, or Site Settings</p>
+          </div>
+          <button class="btn-pill" id="exportCsvBtn">Export Activity CSV</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+          <a href="{% url 'admin_gallery' %}#product-catalog-section" class="metric-row" style="text-decoration:none;color:inherit;">
+            <div>
+              <strong>Product Catalog & Categories</strong>
+              <div style="font-size:0.78rem;color:#6B6D72;">Add categories, edit products, specs & images</div>
+            </div>
+            <span>→</span>
+          </a>
+          <a href="{% url 'admin_gallery' %}#projects-gallery-section" class="metric-row" style="text-decoration:none;color:inherit;">
+            <div>
+              <strong>Projects Gallery Manager</strong>
+              <div style="font-size:0.78rem;color:#6B6D72;">Manage project sectors, details & photos</div>
+            </div>
+            <span>→</span>
+          </a>
+          <a href="{% url 'admin_quotes' %}" class="metric-row" style="text-decoration:none;color:inherit;">
+            <div>
+              <strong>Customer Quote Enquiries</strong>
+              <div style="font-size:0.78rem;color:#6B6D72;">Review & follow up on material quotes</div>
+            </div>
+            <span>→</span>
+          </a>
+          <a href="{% url 'admin_settings' %}" class="metric-row" style="text-decoration:none;color:inherit;">
+            <div>
+              <strong>SR Steels Site Settings</strong>
+              <div style="font-size:0.78rem;color:#6B6D72;">Phone, WhatsApp, Email & Address</div>
+            </div>
+            <span>→</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Traffic & High-Intent Conversions -->
+      <section class="panel-card stagger-item" style="--delay: 360ms;">
+        <div class="panel-header">
+          <div>
+            <h3>DAILY TRAFFIC & ENQUIRY INTERACTIONS</h3>
+            <p>Last 7 days of SR Steels site/modal views compared against Call, WhatsApp, and Quote submissions</p>
+          </div>
+        </div>
+
+        <div class="bar-chart-wrapper">
+          <div class="y-axis" id="yAxisLabels">
+            <span>20</span><span>16</span><span>12</span><span>8</span><span>4</span><span>0</span>
+          </div>
+          <div class="bar-chart-area" id="trafficBarChart"></div>
+        </div>
+
+        <div class="chart-legend">
+          <span><i class="legend-box dark"></i> Site & Popup Views</span>
+          <span><i class="legend-box amber"></i> High-Intent Actions (Calls + WhatsApp + Quotes)</span>
+        </div>
+      </section>
+
+      <!-- Two Column: Channel Breakdown + Category Breakdown -->
+      <div class="two-col-grid">
+        <section class="panel-card stagger-item" style="--delay: 400ms;">
+          <div class="panel-header">
+            <div>
+              <h3>ENQUIRY CHANNEL BREAKDOWN</h3>
+              <p>How Hosur builders & homeowners reach SR Steels</p>
+            </div>
+          </div>
+
+          <div class="donut-container">
+            <svg class="donut-svg" viewBox="0 0 180 180">
+              <circle class="donut-track" cx="90" cy="90" r="64" />
+              <circle class="donut-segment whatsapp" id="donutWhatsapp" cx="90" cy="90" r="64" />
+              <circle class="donut-segment call" id="donutCall" cx="90" cy="90" r="64" />
+            </svg>
+            <div class="donut-center">
+              <strong id="donutTotal">0</strong>
+              <span>ACTIONS</span>
+            </div>
+          </div>
+
+          <div class="chart-legend compact" id="channelLegend"></div>
+          <div class="list-stack" id="channelDetailsList"></div>
+        </section>
+
+        <section class="panel-card stagger-item" style="--delay: 440ms;">
+          <div class="panel-header">
+            <div>
+              <h3>PRODUCT CATALOG BY CATEGORY</h3>
+              <p>Active items per construction material category</p>
+            </div>
+          </div>
+          <div class="grade-chart" id="categoryBreakdownChart"></div>
+        </section>
+      </div>
+
+      <!-- Two Column: Devices & Sources + Top Products & Projects -->
+      <div class="two-col-grid">
+        <section class="panel-card stagger-item" style="--delay: 480ms;">
+          <div class="panel-header">
+            <div>
+              <h3>DEVICES & TRAFFIC SOURCES</h3>
+              <p>Visitor device split and referral sources</p>
+            </div>
+          </div>
+          <div class="device-bars" id="deviceBreakdown"></div>
+          <h4 class="sub-section-title">TOP SOURCES</h4>
+          <div class="list-stack" id="referrersList"></div>
+        </section>
+
+        <section class="panel-card stagger-item" style="--delay: 520ms;">
+          <div class="panel-header">
+            <div>
+              <h3>TOP CATALOG & PROJECT ITEMS</h3>
+              <p>Most viewed products and project gallery showcases</p>
+            </div>
+          </div>
+          <h4 class="sub-section-title" style="margin-top:0;">PRODUCTS</h4>
+          <div class="list-stack" id="topProductsList" style="margin-bottom:14px;"></div>
+          <h4 class="sub-section-title">PROJECT SECTORS</h4>
+          <div class="list-stack" id="topProjectsList"></div>
+        </section>
+      </div>
+
+      <!-- Recent Activity -->
+      <section class="panel-card stagger-item" style="--delay: 560ms;">
+        <div class="panel-header">
+          <div>
+            <h3>RECENT SR STEELS ACTIVITY</h3>
+            <p>Latest tracked interactions & admin updates from {{ site_settings.domain_name }}</p>
+          </div>
+          <span class="pill-counter">{{ total_events_count }} events</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="activity-table">
+            <thead>
+              <tr>
+                <th>TIME</th>
+                <th>EVENT</th>
+                <th>DETAIL</th>
+                <th>DEVICE</th>
+                <th>SOURCE</th>
+              </tr>
+            </thead>
+            <tbody id="activityTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script id="dashboardSeed" type="application/json">{{ dashboard_json|safe }}</script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const data = JSON.parse(document.getElementById("dashboardSeed").textContent || "{}");
+      const kpis = data.kpis || {};
+
+      // Populate KPI targets
+      const setKpi = (id, target, metaId, metaText) => {
+        const el = document.getElementById(id);
+        if (el) el.dataset.target = target || 0;
+        if (metaId && metaText) document.getElementById(metaId).textContent = metaText;
+      };
+      setKpi("kpiProducts", kpis.total_products, "kpiProductsMeta", `${kpis.visible_products || 0} visible on site`);
+      setKpi("kpiCategories", kpis.total_categories);
+      setKpi("kpiProjects", kpis.total_projects, "kpiProjectsMeta", `${kpis.visible_projects || 0} visible showcases`);
+      setKpi("kpiEnquiries", kpis.enquiries_total, "kpiEnquiriesMeta", `${kpis.enquiries_new || 0} new enquiries`);
+      setKpi("kpiViews", (kpis.page_views || 0) + (kpis.product_views || 0) + (kpis.project_views || 0), "kpiViewsMeta", `${kpis.product_views || 0} product · ${kpis.project_views || 0} project`);
+      setKpi("kpiDirect", (kpis.call_clicks || 0) + (kpis.whatsapp_clicks || 0), "kpiDirectMeta", `${kpis.call_clicks || 0} calls · ${kpis.whatsapp_clicks || 0} WhatsApp`);
+
+      function animateCounters() {
+        document.querySelectorAll(".count-up").forEach((el) => {
+          const target = Number(el.dataset.target || 0);
+          const duration = 800;
+          const startTime = performance.now();
+          function tick(now) {
+            const progress = Math.min((now - startTime) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = Math.round(eased * target);
+            if (progress < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+
+      function renderTrafficChart() {
+        const series = data.daily_series || [];
+        const maxVal = Math.max(5, ...series.map((d) => Math.max(d.views, d.actions)));
+        const step = Math.ceil(maxVal / 5);
+        const topVal = step * 5;
+        document.getElementById("yAxisLabels").innerHTML = [5, 4, 3, 2, 1, 0]
+          .map((m) => `<span>${m * step}</span>`)
+          .join("");
+
+        const container = document.getElementById("trafficBarChart");
+        container.style.gridTemplateColumns = `repeat(${Math.max(series.length, 1)}, 1fr)`;
+        container.innerHTML = series
+          .map(
+            (d) => `
+          <div class="day-col">
+            <div class="bars-pair">
+              <div class="bar views" data-height="${(d.views / topVal) * 100}%" data-tooltip="${d.date}: ${d.views} views"></div>
+              <div class="bar actions" data-height="${(d.actions / topVal) * 100}%" data-tooltip="${d.date}: ${d.actions} actions"></div>
+            </div>
+            <span class="day-label">${d.date}</span>
+          </div>`
+          )
+          .join("");
+
+        requestAnimationFrame(() => {
+          container.querySelectorAll(".bar").forEach((bar, i) => {
+            setTimeout(() => { bar.style.height = bar.dataset.height; }, i * 35);
+          });
+        });
+      }
+
+      function renderChannelBreakdown() {
+        const ch = data.channels || { call: 0, whatsapp: 0, quote: 0 };
+        const total = ch.call + ch.whatsapp + ch.quote;
+        document.getElementById("donutTotal").textContent = total;
+        const circumference = 2 * Math.PI * 64;
+        const denom = Math.max(total, 1);
+        const waShare = (ch.whatsapp / denom) * circumference;
+        const callShare = (ch.call / denom) * circumference;
+
+        setTimeout(() => {
+          document.getElementById("donutWhatsapp").style.strokeDasharray = `${waShare} ${circumference}`;
+          const callEl = document.getElementById("donutCall");
+          callEl.style.strokeDasharray = `${callShare} ${circumference}`;
+          callEl.style.strokeDashoffset = `-${waShare}`;
+        }, 180);
+
+        document.getElementById("channelLegend").innerHTML = `
+          <span><i class="legend-box dark"></i> Call (${ch.call})</span>
+          <span><i class="legend-box green"></i> WhatsApp (${ch.whatsapp})</span>
+          <span><i class="legend-box amber"></i> Quote Form (${ch.quote})</span>
+        `;
+
+        document.getElementById("channelDetailsList").innerHTML = `
+          <div class="metric-row"><span>Phone ({{ site_settings.primary_phone }})</span><strong>${ch.call}</strong></div>
+          <div class="metric-row"><span>WhatsApp ({{ site_settings.whatsapp_number }})</span><strong>${ch.whatsapp}</strong></div>
+          <div class="metric-row"><span>Website Quote Enquiries</span><strong>${ch.quote}</strong></div>
+        `;
+      }
+
+      function renderCategoryChart() {
+        const cats = data.category_stats || [];
+        const max = Math.max(1, ...cats.map((c) => c.count));
+        const container = document.getElementById("categoryBreakdownChart");
+        container.innerHTML = cats
+          .map(
+            (c) => `
+          <div class="grade-row">
+            <span class="grade-name">${escapeHtml(c.name)}</span>
+            <div class="grade-track">
+              <div class="grade-fill" data-width="${(c.count / max) * 100}%"></div>
+            </div>
+            <span class="grade-count">${c.count}</span>
+          </div>`
+          )
+          .join("");
+        requestAnimationFrame(() => {
+          container.querySelectorAll(".grade-fill").forEach((fill, idx) => {
+            setTimeout(() => { fill.style.width = fill.dataset.width; }, 120 + idx * 70);
+          });
+        });
+      }
+
+      function renderSecondary() {
+        const deviceEl = document.getElementById("deviceBreakdown");
+        deviceEl.innerHTML = (data.devices || [])
+          .map(
+            (d) => `
+          <div>
+            <div class="device-item-head">
+              <span>${escapeHtml(d.name)}</span>
+              <span>${d.count} (${d.pct}%)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" data-width="${d.pct}%"></div>
+            </div>
+          </div>`
+          )
+          .join("");
+        requestAnimationFrame(() => {
+          deviceEl.querySelectorAll(".progress-fill").forEach((bar) => { bar.style.width = bar.dataset.width; });
+        });
+
+        document.getElementById("referrersList").innerHTML = (data.referrers || [])
+          .map((r) => `<div class="metric-row"><span>${escapeHtml(r.source)}</span><strong>${r.count}</strong></div>`)
+          .join("");
+
+        document.getElementById("topProductsList").innerHTML = (data.top_products || [])
+          .slice(0, 4)
+          .map((p) => `<div class="metric-row"><span>${escapeHtml(p.brand)} — ${escapeHtml(p.name)}</span><strong>${p.views} views</strong></div>`)
+          .join("");
+
+        document.getElementById("topProjectsList").innerHTML = (data.top_projects || [])
+          .slice(0, 4)
+          .map((pr) => `<div class="metric-row"><span>${escapeHtml(pr.title)} (${pr.photos} photos)</span><strong>${pr.views} views</strong></div>`)
+          .join("");
+
+        document.getElementById("activityTableBody").innerHTML = (data.recent_activity || [])
+          .map(
+            (a) => `
+          <tr>
+            <td>${escapeHtml(a.created_at)}</td>
+            <td><span class="event-badge ${a.event_type === 'whatsapp_click' ? 'whatsapp' : a.event_type === 'quote_submit' ? 'calc' : ''}">${escapeHtml(a.event_type)}</span></td>
+            <td>${escapeHtml(a.detail)}</td>
+            <td>${escapeHtml(a.device)}</td>
+            <td>${escapeHtml(a.source)}</td>
+          </tr>`
+          )
+          .join("") || `<tr><td colspan="5">No recorded activity yet.</td></tr>`;
+      }
+
+      // Sidebar mobile
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("sidebarOverlay");
+      const closeMobileSidebar = () => {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("open");
+      };
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+        sidebar.classList.add("open");
+        overlay.classList.add("open");
+      });
+      document.getElementById("sidebarCloseBtn").addEventListener("click", closeMobileSidebar);
+      overlay.addEventListener("click", closeMobileSidebar);
+
+      document.getElementById("refreshBtn").addEventListener("click", () => {
+        window.location.reload();
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const csvRows = [
+          ["Date", "Views", "High-Intent Actions"],
+          ...(data.daily_series || []).map((r) => [r.date, r.views, r.actions])
+        ];
+        const blob = new Blob([csvRows.map((e) => e.join(",")).join("\n")], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "sr-steels-analytics.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Exported sr-steels-analytics.csv");
+      });
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      animateCounters();
+      renderTrafficChart();
+      renderChannelBreakdown();
+      renderCategoryChart();
+      renderSecondary();
+    });
+  </script>
+  <script src="{% static 'admin/motion.js' %}"></script>
+</body>
+</html>

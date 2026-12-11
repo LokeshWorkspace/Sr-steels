@@ -1,0 +1,185 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="{% static 'images/logo.jpeg' %}" type="image/jpeg" />
+  <title>Sign in to Admin — SR Steels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'admin/login.css' %}" />
+</head>
+<body class="login-page">
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <main class="login-wrapper">
+    <section class="login-card card-enter" aria-label="SR Steels Admin Sign In">
+      <!-- Brand Lockup -->
+      <div class="brand-lockup stagger-1">
+        <div class="logo-mark">
+          <img src="{% static 'images/logo.jpeg' %}" alt="SR Steels Official Logo" />
+        </div>
+        <div class="brand-copy">
+          <div class="brand-name">{{ site_settings.company_name|upper }}</div>
+          <div class="brand-sub">ADMIN CONTROL CENTER · EST. {{ site_settings.established_year }}</div>
+        </div>
+      </div>
+
+      <!-- Heading -->
+      <div class="login-head stagger-2">
+        <h1>Sign in to Admin</h1>
+        <p>
+          Manage Product Catalog, Projects Gallery, Quote Enquiries, and Site Settings for
+          <code class="domain-chip">{{ site_settings.domain_name }}</code>.
+        </p>
+      </div>
+
+      <!-- Form -->
+      <form class="login-form stagger-3" id="loginForm" method="post" action="{% url 'admin_login' %}" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" id="nextUrlInput" value="{{ next_url|default:'' }}" />
+        <div class="form-group">
+          <label for="adminEmail">Gmail ID (User ID)</label>
+          <input
+            type="email"
+            id="adminEmail"
+            name="email"
+            value="{{ prefill_email|default:'' }}"
+            placeholder="srsteels02@gmail.com"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="adminPassword">Password</label>
+          <div class="password-field">
+            <input
+              type="password"
+              id="adminPassword"
+              name="password"
+              placeholder="Enter your password"
+              required
+            />
+            <button type="button" class="toggle-pw-btn" id="togglePasswordBtn" aria-label="Show password">
+              Show
+            </button>
+          </div>
+        </div>
+
+        <div class="form-feedback {% if login_error %}visible error{% endif %}" id="formFeedback" role="status" aria-live="polite">
+          {% if login_error %}{{ login_error }}{% endif %}
+        </div>
+
+        <button type="submit" class="sign-in-btn" id="signInBtn">
+          <span class="btn-text">Sign In to SR Admin</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <!-- Quick Links & Help -->
+      <div class="recovery-links stagger-4">
+        <button type="button" class="link-btn" id="resetLinkBtn">
+          Need login help? View authorized sign-in instructions
+        </button>
+        <div class="paste-drawer" id="helpDrawer">
+          <div class="paste-drawer-inner" style="flex-direction:column;gap:4px;font-size:0.78rem;color:#374151;">
+            <span><strong>User ID:</strong> Sign in using your authorized SR Steels Gmail ID (<code>{{ site_settings.email }}</code>).</span>
+            <span><strong>Password:</strong> Enter your SR Steels Admin password to access the control center.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Metadata -->
+      <footer class="login-footer stagger-4">
+        <span>Portal: <strong>{{ site_settings.admin_subdomain }}</strong> · {{ site_settings.city_state }}</span>
+        <a href="{% url 'home' %}" class="back-site-link">
+          Back to SR Steels site ↗
+        </a>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const loginForm = document.getElementById("loginForm");
+      const emailInput = document.getElementById("adminEmail");
+      const passwordInput = document.getElementById("adminPassword");
+      const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+      const signInBtn = document.getElementById("signInBtn");
+      const formFeedback = document.getElementById("formFeedback");
+      const resetLinkBtn = document.getElementById("resetLinkBtn");
+      const helpDrawer = document.getElementById("helpDrawer");
+
+      togglePasswordBtn.addEventListener("click", () => {
+        const isHidden = passwordInput.type === "password";
+        passwordInput.type = isHidden ? "text" : "password";
+        togglePasswordBtn.textContent = isHidden ? "Hide" : "Show";
+        togglePasswordBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+        passwordInput.focus();
+      });
+
+      function setFeedback(message, type = "info") {
+        formFeedback.textContent = message;
+        formFeedback.className = `form-feedback visible ${type}`;
+      }
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!email) {
+          setFeedback("Please enter your SR Steels Gmail ID.", "error");
+          emailInput.focus();
+          return;
+        }
+        if (!password) {
+          setFeedback("Please enter your admin password to continue.", "error");
+          signInBtn.classList.remove("shake");
+          void signInBtn.offsetWidth;
+          signInBtn.classList.add("shake");
+          passwordInput.focus();
+          return;
+        }
+
+        signInBtn.classList.add("loading");
+        signInBtn.disabled = true;
+        setFeedback(`Authenticating ${email}...`, "info");
+
+        try {
+          const csrfToken = loginForm.querySelector("[name=csrfmiddlewaretoken]").value;
+          const nextVal = document.getElementById("nextUrlInput")?.value || "";
+          const res = await fetch("{% url 'admin_login' %}", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": csrfToken,
+              "X-Requested-With": "XMLHttpRequest"
+            },
+            body: JSON.stringify({ email, password, next: nextVal })
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            setFeedback("Authenticated! Redirecting to SR Steels Admin...", "success");
+            window.location.href = data.redirect || "{% url 'admin_dashboard' %}";
+            return;
+          }
+          setFeedback(data.error || "Invalid credentials.", "error");
+        } catch (err) {
+          setFeedback("Unable to connect to authentication server.", "error");
+        } finally {
+          signInBtn.classList.remove("loading");
+          signInBtn.disabled = false;
+        }
+      });
+
+      resetLinkBtn.addEventListener("click", () => {
+        helpDrawer.classList.toggle("open");
+      });
+    });
+  </script>
+</body>
+</html>

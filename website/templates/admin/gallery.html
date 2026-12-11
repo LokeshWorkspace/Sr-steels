@@ -1,0 +1,1585 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="{% static 'images/logo.jpeg' %}" type="image/jpeg" />
+  <title>SR Steels Admin — Product Catalog & Projects Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'admin/gallery.css' %}" />
+  <link rel="stylesheet" href="{% static 'admin/premium.css' %}" />
+</head>
+<body>
+  <div class="admin-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-header">
+          <div class="brand-logo">
+            <img src="{% static 'images/logo.jpeg' %}" alt="SR Steels Logo" />
+          </div>
+          <div class="brand-text">
+            <h1>SR STEELS ADMIN</h1>
+            <span>{{ site_settings.admin_subdomain }}</span>
+          </div>
+          <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close Menu">×</button>
+        </div>
+
+        <nav class="nav-menu" aria-label="Admin Navigation">
+          <a class="nav-item" href="{% url 'admin_dashboard' %}">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/>
+              </svg>
+            </span>
+            <span class="nav-label">Analytics & Overview</span>
+          </a>
+
+          <a class="nav-item active" href="{% url 'admin_gallery' %}" aria-current="page">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/>
+              </svg>
+            </span>
+            <span class="nav-label">Catalog & Gallery</span>
+            <span class="nav-badge" id="sidebarGalleryCount">{{ sidebar_gallery_total }}</span>
+          </a>
+
+          <a class="nav-item" href="{% url 'admin_quotes' %}">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </span>
+            <span class="nav-label">Quote Enquiries</span>
+            <span class="nav-badge amber">{{ sidebar_enquiry_count }}</span>
+          </a>
+
+          <a class="nav-item" href="{% url 'admin_settings' %}">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </span>
+            <span class="nav-label">Site & Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span>SR Steels · Live Backend</span>
+        </div>
+        <a href="{% url 'home' %}" class="sidebar-btn outline">
+          Open SR Steels Site ↗
+        </a>
+        <a href="{% url 'admin_logout' %}" class="sidebar-btn ghost">Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu">
+            <span></span><span></span><span></span>
+          </button>
+          <div>
+            <h2 class="page-title">CATALOG & PROJECTS GALLERY</h2>
+            <p class="page-subtitle">Organize categories, products, and project showcases published on the live SR Steels website</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn-pill" id="syncDefaultsBtn" title="Restore any missing default SR Steels items">
+            Restore Missing Defaults
+          </button>
+          <button type="button" class="btn-pill" id="refreshBtn">
+            <span class="refresh-icon">↻</span> Refresh
+          </button>
+          <div class="user-chip" title="{{ site_settings.email }}">
+            <span class="avatar-dot">SR</span>
+            <span class="user-email">{{ site_settings.email }}</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Overview Stats Strip -->
+      <section class="gallery-stats-strip reveal-item" style="--delay: 15ms;">
+        <article class="gallery-stat-card">
+          <span class="stat-label">Product Categories</span>
+          <strong class="stat-value" id="statCategoriesCount">0</strong>
+          <span class="stat-meta" id="statCategoriesMeta">0 active</span>
+        </article>
+        <article class="gallery-stat-card">
+          <span class="stat-label">Catalog Products</span>
+          <strong class="stat-value" id="statProductsCount">0</strong>
+          <span class="stat-meta" id="statProductsMeta">0 visible</span>
+        </article>
+        <article class="gallery-stat-card">
+          <span class="stat-label">Project Showcases</span>
+          <strong class="stat-value" id="statProjectsCount">0</strong>
+          <span class="stat-meta" id="statProjectsMeta">0 visible</span>
+        </article>
+        <article class="gallery-stat-card">
+          <span class="stat-label">Gallery Photos</span>
+          <strong class="stat-value" id="statPhotosCount">0</strong>
+          <span class="stat-meta">Across project showcases</span>
+        </article>
+      </section>
+
+      <!-- Section Switcher Bar -->
+      <section class="section-switcher reveal-item" style="--delay: 35ms;">
+        <div class="section-tabs" role="tablist" aria-label="Admin Gallery Sections">
+          <button type="button" class="section-tab-btn active" data-section="both">
+            All Sections
+          </button>
+          <button type="button" class="section-tab-btn" data-section="products">
+            1. Product Catalog <span class="tab-count" id="tabProductCount">0</span>
+          </button>
+          <button type="button" class="section-tab-btn" data-section="projects">
+            2. Projects Gallery <span class="tab-count" id="tabProjectCount">0</span>
+          </button>
+        </div>
+
+        <span class="switcher-hint">Click any section tab to focus your view</span>
+      </section>
+
+      <!-- ==================================================================
+           SECTION 1: PRODUCT CATALOG & CATEGORIES
+           ================================================================== -->
+      <section class="admin-section-block reveal-item" id="product-catalog-section" style="--delay: 60ms;">
+        <div class="section-block-header">
+          <div>
+            <span class="section-kicker">Section 1 · Product Catalog</span>
+            <h3>PRODUCT CATALOG & CATEGORIES</h3>
+            <p>Arrange material categories (shown in Core Portfolio) and manage products, brands, variants, images, and technical specs.</p>
+          </div>
+          <div class="section-header-actions">
+            <button type="button" class="btn-pill" id="addCategoryBtn">+ New Category</button>
+            <button type="button" class="btn-amber" id="addProductBtn">+ Add Product</button>
+          </div>
+        </div>
+
+        <!-- 1A. Categories Manager -->
+        <div class="categories-manager-panel">
+          <div class="categories-panel-head">
+            <div>
+              <div class="categories-panel-title">
+                <span>Material Categories</span>
+                <span class="order-pill" id="categoriesCountBadge">0</span>
+              </div>
+              <span class="categories-panel-sub">Click a category name to filter products below, or reorder / edit / toggle visibility.</span>
+            </div>
+            <button type="button" class="action-btn" id="toggleCategoriesPanelBtn">Collapse</button>
+          </div>
+          <div class="categories-grid" id="categoriesManageGrid"></div>
+        </div>
+
+        <!-- 1B. Product Filter & Search Toolbar -->
+        <div class="toolbar-row">
+          <div class="filter-pills" id="productCategoryPills"></div>
+
+          <div class="toolbar-right">
+            <select id="productBrandFilter" class="filter-select" aria-label="Filter by brand">
+              <option value="All">All Brands</option>
+            </select>
+            <select id="productVisibilityFilter" class="filter-select" aria-label="Filter by visibility">
+              <option value="All">All Status</option>
+              <option value="Visible">Visible Only</option>
+              <option value="Hidden">Hidden Only</option>
+            </select>
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <input type="search" id="productSearchInput" placeholder="Search product, brand, variant..." aria-label="Search products" />
+            </div>
+          </div>
+        </div>
+
+        <div class="gallery-meta-bar">
+          <span id="productStatusText">Loading products...</span>
+          <span class="payload-note">Changes save directly to Django backend & update the live SR Steels catalogue</span>
+        </div>
+
+        <!-- 1C. Product Cards Grid -->
+        <div class="gallery-grid" id="productsAdminGrid"></div>
+      </section>
+
+      <!-- ==================================================================
+           SECTION 2: PROJECTS GALLERY
+           ================================================================== -->
+      <section class="admin-section-block reveal-item" id="projects-gallery-section" style="--delay: 110ms;">
+        <div class="section-block-header">
+          <div>
+            <span class="section-kicker">Section 2 · Projects Gallery</span>
+            <h3>PROJECTS GALLERY SHOWCASE</h3>
+            <p>Manage project sectors, multi-photo galleries, materials supplied, locations, and descriptions shown in the Projects lightbox.</p>
+          </div>
+          <div class="section-header-actions">
+            <button type="button" class="btn-amber" id="addProjectBtn">+ Add Project</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="filter-pills" id="projectSectorPills"></div>
+
+          <div class="toolbar-right">
+            <select id="projectVisibilityFilter" class="filter-select" aria-label="Filter projects by visibility">
+              <option value="All">All Status</option>
+              <option value="Visible">Visible Only</option>
+              <option value="Hidden">Hidden Only</option>
+            </select>
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <input type="search" id="projectSearchInput" placeholder="Search title, sector, materials..." aria-label="Search projects" />
+            </div>
+          </div>
+        </div>
+
+        <div class="gallery-meta-bar">
+          <span id="projectStatusText">Loading projects...</span>
+          <span class="payload-note">Supports multiple uploaded photos or image URLs per project</span>
+        </div>
+
+        <div class="gallery-grid" id="projectsAdminGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 1: ADD / EDIT PRODUCT CATEGORY
+       ====================================================================== -->
+  <div class="modal-backdrop" id="categoryModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="categoryModalTitle">ADD PRODUCT CATEGORY</h3>
+        <button type="button" class="modal-close" data-close-modal="categoryModal" aria-label="Close">×</button>
+      </div>
+
+      <form id="categoryForm" class="modal-form">
+        <input type="hidden" id="catIdInput" />
+
+        <div class="field-row-2">
+          <label class="field-group">
+            <span>Category Name *</span>
+            <input type="text" id="catNameInput" placeholder="e.g. Waterproofing, Pipes & Fittings" required />
+          </label>
+          <label class="field-group">
+            <span>Badge / Chip Label</span>
+            <input type="text" id="catChipInput" placeholder="e.g. 7 Top Brands, ISI Certified" />
+          </label>
+        </div>
+
+        <div class="field-row-2">
+          <label class="field-group">
+            <span>Meta Tags (comma separated)</span>
+            <input type="text" id="catTagsInput" placeholder="e.g. PPC, OPC 53, OPC 43" />
+          </label>
+          <label class="field-group">
+            <span>Portfolio Icon</span>
+            <select id="catIconInput">
+              <option value="fa-solid fa-cubes">Cubes (Cement / Bulk)</option>
+              <option value="fa-solid fa-bars-staggered">Steel Bars (TMT Steel)</option>
+              <option value="fa-solid fa-bridge">Structural Beams (Structural Steel)</option>
+              <option value="fa-solid fa-paint-roller">Paint Roller (Paints & Finishes)</option>
+              <option value="fa-solid fa-layer-group">Layers (Sheets & Panels)</option>
+              <option value="fa-solid fa-shield-halved">Shield (Waterproofing / Hardware)</option>
+              <option value="fa-solid fa-wrench">Tools & Fittings</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field-group">
+          <span>Category Description (Shown on Homepage Portfolio Card)</span>
+          <textarea id="catDescInput" rows="2" placeholder="Describe brands or product types in this category..."></textarea>
+        </label>
+
+        <div class="image-preview-box">
+          <img id="catImgPreview" src="/static/images/core construction/cement.png" alt="Category preview" onerror="this.src='/static/images/logo.jpeg'" />
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+            <label class="field-group">
+              <span>Category Image URL / Static Path</span>
+              <input type="text" id="catImageUrlInput" placeholder="/static/images/... or https://..." />
+            </label>
+            <label class="field-group">
+              <span>Or Upload Cover Image</span>
+              <input type="file" id="catImageFileInput" accept="image/*" />
+            </label>
+          </div>
+        </div>
+
+        <label class="toggle-field">
+          <span>Active & Visible on SR Steels Frontend</span>
+          <input type="checkbox" id="catActiveInput" checked />
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-pill" data-close-modal="categoryModal">Cancel</button>
+          <button type="submit" class="btn-amber">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: ADD / EDIT PRODUCT (ALL FRONTEND FIELDS)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="productModal" aria-hidden="true">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="productModalTitle">ADD PRODUCT</h3>
+        <button type="button" class="modal-close" data-close-modal="productModal" aria-label="Close">×</button>
+      </div>
+
+      <form id="productForm" class="modal-form">
+        <input type="hidden" id="prodDbIdInput" />
+
+        <div class="field-row-2">
+          <label class="field-group">
+            <span>Product Title / Name *</span>
+            <input type="text" id="prodNameInput" placeholder="e.g. UltraTech Cement, Roofing Sheets" required />
+          </label>
+          <label class="field-group">
+            <span>Brand *</span>
+            <input type="text" id="prodBrandInput" placeholder="e.g. UltraTech, Shyam Steel, SR Steels" required />
+          </label>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <span style="display:flex;justify-content:space-between;align-items:center;">
+              <span>Catalog Category *</span>
+              <button type="button" id="inlineAddCatBtn" style="border:none;background:none;color:#B45309;font-weight:700;cursor:pointer;font-size:0.78rem;">+ New Category</button>
+            </span>
+            <select id="prodCategoryInput" required></select>
+          </div>
+          <label class="field-group">
+            <span>Sub-Category / Section</span>
+            <input type="text" id="prodSubCategoryInput" placeholder="e.g. Primary Steel, Secondary Steel, Cement" />
+          </label>
+        </div>
+
+        <div class="image-preview-box">
+          <img id="prodImgPreview" src="/static/images/core construction/structural-steel.png" alt="Product preview" onerror="this.src='/static/images/logo.jpeg'" />
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+            <label class="field-group">
+              <span>Product Image URL / Static Path</span>
+              <input type="text" id="prodImageUrlInput" placeholder="/static/images/... or https://..." />
+            </label>
+            <label class="field-group">
+              <span>Or Upload Local Image File</span>
+              <input type="file" id="prodImageFileInput" accept="image/*" />
+            </label>
+          </div>
+        </div>
+
+        <label class="field-group">
+          <span>Description (Shown on Card & Details Popup)</span>
+          <textarea id="prodDescInput" rows="2" placeholder="Describe the product and its construction uses..." required></textarea>
+        </label>
+
+        <div class="field-row-2">
+          <label class="field-group">
+            <span>Variants / Grades (comma separated pills)</span>
+            <input type="text" id="prodVariantsInput" placeholder="e.g. UltraTech, UltraTech Super, UltraTech OPC" />
+          </label>
+          <label class="field-group">
+            <span>Applications (Shown in Details Popup)</span>
+            <input type="text" id="prodApplicationsInput" placeholder="e.g. General building, plastering, and structural work." />
+          </label>
+        </div>
+
+        <div class="field-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Specifications Table (Key & Value pairs shown in Frontend Popup)</span>
+            <button type="button" class="btn-pill" id="addSpecRowBtn" style="padding:4px 12px;font-size:0.76rem;">+ Add Spec Row</button>
+          </div>
+          <div class="spec-builder" id="prodSpecsBuilder"></div>
+        </div>
+
+        <label class="toggle-field">
+          <span>Visible on SR Steels Website</span>
+          <input type="checkbox" id="prodVisibleInput" checked />
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-pill" data-close-modal="productModal">Cancel</button>
+          <button type="submit" class="btn-amber">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: VIEW PRODUCT POPUP (FRONTEND PREVIEW)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="viewProductModal" aria-hidden="true">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>PRODUCT DETAILS PREVIEW</h3>
+        <button type="button" class="modal-close" data-close-modal="viewProductModal" aria-label="Close">×</button>
+      </div>
+      <div id="viewProductBody"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 4: ADD / EDIT PROJECT GALLERY ITEM (ALL FRONTEND FIELDS)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="projectModal" aria-hidden="true">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="projectModalTitle">ADD PROJECT GALLERY ITEM</h3>
+        <button type="button" class="modal-close" data-close-modal="projectModal" aria-label="Close">×</button>
+      </div>
+
+      <form id="projectForm" class="modal-form">
+        <input type="hidden" id="projDbIdInput" />
+
+        <div class="field-row-2">
+          <label class="field-group">
+            <span>Project Title *</span>
+            <input type="text" id="projTitleInput" placeholder="e.g. Government Hospitals, Residential Villas" required />
+          </label>
+          <label class="field-group">
+            <span>Project Sector / Category *</span>
+            <input type="text" id="projCategoryInput" list="projectSectorSuggestions" placeholder="e.g. Bridges, Apartments, Commercial Buildings" required />
+            <datalist id="projectSectorSuggestions">
+              <option value="Government Hospitals"></option>
+              <option value="Bridges"></option>
+              <option value="Apartments"></option>
+              <option value="Commercial Buildings"></option>
+              <option value="Industrial Warehouses"></option>
+              <option value="Residential Villas"></option>
+            </datalist>
+          </label>
+        </div>
+
+        <div class="field-row-2">
+          <label class="field-group">
+            <span>Materials Supplied *</span>
+            <input type="text" id="projMaterialsInput" placeholder="e.g. Cement, TMT Steel, Structural Steel, Paints" required />
+          </label>
+          <label class="field-group">
+            <span>Project Location</span>
+            <input type="text" id="projLocationInput" placeholder="e.g. Hosur, Tamil Nadu" />
+          </label>
+        </div>
+
+        <label class="field-group">
+          <span>Project Description *</span>
+          <textarea id="projDescInput" rows="3" placeholder="Describe SR Steels material supply and project scope..." required></textarea>
+        </label>
+
+        <div class="field-group">
+          <span>Project Gallery Images (Multiple Images Supported)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input type="text" id="projNewImgUrl" placeholder="Paste image URL or /static/images/... path" style="flex:1;min-width:200px;" />
+            <button type="button" class="btn-pill" id="projAddUrlBtn">+ Add URL</button>
+            <label class="btn-pill" style="cursor:pointer;margin:0;">
+              + Upload Image(s)
+              <input type="file" id="projUploadImgInput" accept="image/*" multiple style="display:none;" />
+            </label>
+          </div>
+          <div class="multi-img-list" id="projImagesList"></div>
+        </div>
+
+        <label class="toggle-field">
+          <span>Visible on SR Steels Projects Section</span>
+          <input type="checkbox" id="projVisibleInput" checked />
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-pill" data-close-modal="projectModal">Cancel</button>
+          <button type="submit" class="btn-amber">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 5: VIEW PROJECT GALLERY POPUP (FRONTEND LIGHTBOX PREVIEW)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="viewProjectModal" aria-hidden="true">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>PROJECT GALLERY PREVIEW</h3>
+        <button type="button" class="modal-close" data-close-modal="viewProjectModal" aria-label="Close">×</button>
+      </div>
+      <div id="viewProjectBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script id="categoriesSeed" type="application/json">{{ categories_json|safe }}</script>
+  <script id="productsSeed" type="application/json">{{ products_json|safe }}</script>
+  <script id="projectsSeed" type="application/json">{{ projects_json|safe }}</script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      function getCsrfToken() {
+        const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : "";
+      }
+
+      let categories = JSON.parse(document.getElementById("categoriesSeed").textContent || "[]");
+      let products = JSON.parse(document.getElementById("productsSeed").textContent || "[]");
+      let projects = JSON.parse(document.getElementById("projectsSeed").textContent || "[]");
+
+      let activeSection = "both";
+      let activeProdCat = "All";
+      let activeProjSector = "All";
+      let prodSearch = "";
+      let projSearch = "";
+      let prodVisFilter = "All";
+      let projVisFilter = "All";
+      let categoriesCollapsed = false;
+      let inlineCategoryReturn = false;
+
+      // Temporary modal state
+      let prodUploadedFile = null;
+      let prodClearUploaded = false;
+      let catUploadedFile = null;
+      let catClearUploaded = false;
+      let projDraftImages = []; // [{kind:'existing'|'url'|'upload', id?, url, previewUrl, file?, caption}]
+      let viewProjData = null;
+      let viewProjIdx = 0;
+
+      // ------------------------------------------------------------------
+      // SECTION SWITCHER (Two Sections: Product Catalog + Projects Gallery)
+      // ------------------------------------------------------------------
+      function setActiveSection(sec) {
+        activeSection = sec;
+        document.querySelectorAll(".section-tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.section === sec);
+        });
+        const prodSec = document.getElementById("product-catalog-section");
+        const projSec = document.getElementById("projects-gallery-section");
+        prodSec.classList.toggle("hidden-section", sec === "projects");
+        projSec.classList.toggle("hidden-section", sec === "products");
+      }
+
+      document.querySelectorAll(".section-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setActiveSection(btn.dataset.section));
+      });
+
+      if (window.location.hash === "#projects-gallery-section") {
+        setActiveSection("projects");
+      } else if (window.location.hash === "#product-catalog-section") {
+        setActiveSection("products");
+      }
+
+      // ------------------------------------------------------------------
+      // GLOBAL COUNTS & STATS STRIP
+      // ------------------------------------------------------------------
+      function updateGlobalCounts() {
+        const activeCats = categories.filter((c) => c.is_active).length;
+        const visibleProds = products.filter((p) => p.is_visible).length;
+        const visibleProjs = projects.filter((p) => p.is_visible).length;
+        const totalPhotos = projects.reduce((sum, pr) => sum + ((pr.image_records && pr.image_records.length) || (pr.images && pr.images.length) || 0), 0);
+
+        document.getElementById("statCategoriesCount").textContent = categories.length;
+        document.getElementById("statCategoriesMeta").textContent = `${activeCats} active on homepage`;
+        document.getElementById("statProductsCount").textContent = products.length;
+        document.getElementById("statProductsMeta").textContent = `${visibleProds} visible on site`;
+        document.getElementById("statProjectsCount").textContent = projects.length;
+        document.getElementById("statProjectsMeta").textContent = `${visibleProjs} visible showcases`;
+        document.getElementById("statPhotosCount").textContent = totalPhotos;
+
+        document.getElementById("categoriesCountBadge").textContent = categories.length;
+        document.getElementById("tabProductCount").textContent = products.length;
+        document.getElementById("tabProjectCount").textContent = projects.length;
+        document.getElementById("sidebarGalleryCount").textContent = products.length + projects.length;
+      }
+
+      // ------------------------------------------------------------------
+      // 1A. CATEGORIES MANAGER + 1B. PRODUCT CATEGORY FILTER PILLS
+      // ------------------------------------------------------------------
+      function renderCategoriesManager() {
+        const grid = document.getElementById("categoriesManageGrid");
+        if (!categories.length) {
+          grid.innerHTML = `<div class="empty-gallery-state" style="padding:20px;"><h4>No Categories Yet</h4><p>Add a category to organize products.</p></div>`;
+          return;
+        }
+        grid.innerHTML = categories
+          .map((c, idx) => {
+            const count = products.filter((p) => p.category_id === c.id).length;
+            const isFirst = idx === 0;
+            const isLast = idx === categories.length - 1;
+            return `
+              <article class="category-manage-card ${c.is_active ? "" : "is-inactive"} ${activeProdCat === c.name ? "is-selected" : ""}">
+                <div class="cat-card-top">
+                  <img class="cat-thumb" src="${escapeHtml(c.image)}" alt="${escapeHtml(c.name)}" onerror="this.src='/static/images/logo.jpeg'" />
+                  <div class="cat-info">
+                    <div class="cat-info-row">
+                      <button type="button" class="cat-name-btn" title="Filter products by ${escapeHtml(c.name)}" onclick="selectProductCategory('${escapeHtml(c.name).replace(/'/g, "\\'")}')">${escapeHtml(c.name)}</button>
+                      <span class="cat-status-dot ${c.is_active ? "active" : "inactive"}">${c.is_active ? "Active" : "Hidden"}</span>
+                    </div>
+                    <div class="cat-meta-line">${count} product(s)${c.chip_label ? " · " + escapeHtml(c.chip_label) : ""}</div>
+                  </div>
+                </div>
+                <div class="cat-card-actions">
+                  <button type="button" class="action-btn icon-only" title="Move Left" ${isFirst ? "disabled" : ""} onclick="moveCategory(${c.id}, -1)">←</button>
+                  <button type="button" class="action-btn icon-only" title="Move Right" ${isLast ? "disabled" : ""} onclick="moveCategory(${c.id}, 1)">→</button>
+                  <button type="button" class="action-btn" onclick="openEditCategoryModal(${c.id})">Edit</button>
+                  <button type="button" class="action-btn" onclick="toggleCategory(${c.id})">${c.is_active ? "Hide" : "Show"}</button>
+                  <button type="button" class="action-btn danger" title="Delete Category" onclick="deleteCategory(${c.id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}', ${count})">×</button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      document.getElementById("toggleCategoriesPanelBtn").addEventListener("click", (e) => {
+        categoriesCollapsed = !categoriesCollapsed;
+        document.getElementById("categoriesManageGrid").classList.toggle("is-collapsed", categoriesCollapsed);
+        e.target.textContent = categoriesCollapsed ? "Show Categories" : "Collapse";
+      });
+
+      window.selectProductCategory = (catName) => {
+        activeProdCat = catName;
+        renderCategoryControls();
+        populateBrandDropdown();
+        renderProductsGrid();
+      };
+
+      function renderCategoryControls() {
+        updateGlobalCounts();
+        renderCategoriesManager();
+
+        const pillsWrap = document.getElementById("productCategoryPills");
+        const allBtn = `<button type="button" class="filter-pill ${activeProdCat === "All" ? "active" : ""}" data-cat="All">All (${products.length})</button>`;
+        const catButtons = categories
+          .map((c) => {
+            const count = products.filter((p) => p.category_id === c.id).length;
+            return `<button type="button" class="filter-pill ${activeProdCat === c.name ? "active" : ""}" data-cat="${escapeHtml(c.name)}">${escapeHtml(c.name)} (${count})</button>`;
+          })
+          .join("");
+        pillsWrap.innerHTML = allBtn + catButtons;
+
+        pillsWrap.querySelectorAll(".filter-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectProductCategory(btn.dataset.cat);
+          });
+        });
+
+        // Update product modal category dropdown
+        const select = document.getElementById("prodCategoryInput");
+        const prev = select.value;
+        select.innerHTML = categories
+          .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+          .join("");
+        if (prev && categories.some((c) => String(c.id) === String(prev))) {
+          select.value = prev;
+        }
+      }
+
+      function populateBrandDropdown() {
+        const brandSelect = document.getElementById("productBrandFilter");
+        const prev = brandSelect.value;
+        const pool = activeProdCat === "All" ? products : products.filter((p) => p.category === activeProdCat);
+        const brands = [...new Set(pool.map((p) => p.brand))];
+        brandSelect.innerHTML = `<option value="All">All Brands</option>` + brands.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("");
+        if (brands.includes(prev)) brandSelect.value = prev;
+      }
+
+      // ------------------------------------------------------------------
+      // SECTION 1C: RENDER PRODUCT CATALOG GRID
+      // ------------------------------------------------------------------
+      function renderProductsGrid() {
+        updateGlobalCounts();
+        const brandVal = document.getElementById("productBrandFilter").value;
+        const q = prodSearch.trim().toLowerCase();
+
+        const filtered = products.filter((p) => {
+          const matchCat = activeProdCat === "All" || p.category === activeProdCat;
+          const matchBrand = brandVal === "All" || p.brand === brandVal;
+          const matchVis =
+            prodVisFilter === "All" ||
+            (prodVisFilter === "Visible" && p.is_visible) ||
+            (prodVisFilter === "Hidden" && !p.is_visible);
+          const matchQ =
+            !q ||
+            p.name.toLowerCase().includes(q) ||
+            p.brand.toLowerCase().includes(q) ||
+            p.description.toLowerCase().includes(q) ||
+            (p.variants || []).some((v) => v.toLowerCase().includes(q));
+          return matchCat && matchBrand && matchVis && matchQ;
+        });
+
+        const visibleCount = products.filter((p) => p.is_visible).length;
+        document.getElementById("productStatusText").textContent =
+          `Showing ${filtered.length} of ${products.length} product(s) across ${categories.length} categories (${visibleCount} visible on SR Steels site)`;
+
+        const grid = document.getElementById("productsAdminGrid");
+        if (!filtered.length) {
+          grid.innerHTML = `
+            <div class="empty-gallery-state">
+              <h4>No Matching Products Found</h4>
+              <p>Try clearing your filter or add a new product to this category.</p>
+              <button type="button" class="btn-amber" onclick="openAddProductModal()">+ Add Product</button>
+            </div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map((p, idx) => {
+            const actualIdx = products.findIndex((item) => item.db_id === p.db_id);
+            const isFirst = actualIdx === 0;
+            const isLast = actualIdx === products.length - 1;
+            const variantsHtml = (p.variants || [])
+              .slice(0, 3)
+              .map((v) => `<span class="variant-chip">${escapeHtml(v)}</span>`)
+              .join("");
+            const catLabel = p.subCategory && p.subCategory !== p.category
+              ? `${p.category} · ${p.subCategory}`
+              : p.category;
+
+            return `
+              <article class="photo-card ${p.is_visible ? "" : "is-hidden"} card-enter" style="--stagger: ${Math.min(idx, 10) * 35}ms;">
+                <div class="photo-media">
+                  <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.src='/static/images/logo.jpeg'" />
+                  <span class="status-badge ${p.is_visible ? "visible" : "hidden-badge"}">
+                    ${p.is_visible ? "Visible" : "Hidden"}
+                  </span>
+                  <span class="meta-chip" title="${escapeHtml(catLabel)}">${escapeHtml(catLabel)}</span>
+                </div>
+
+                <div class="photo-body">
+                  <div class="brand-label">${escapeHtml(p.brand)}</div>
+                  <h3 class="photo-title">${escapeHtml(p.name)}</h3>
+                  <p class="photo-caption">${escapeHtml(p.description)}</p>
+                  ${variantsHtml ? `<div class="variant-row">${variantsHtml}</div>` : ""}
+                  <div class="photo-tags">
+                    <span>Specs: <strong>${Object.keys(p.specs || {}).length}</strong></span>
+                    <span>${p.views_count || 0} views</span>
+                  </div>
+                </div>
+
+                <div class="photo-actions">
+                  <div class="actions-primary">
+                    <button type="button" class="action-btn view-btn" onclick="openViewProductModal(${p.db_id})">View</button>
+                    <button type="button" class="action-btn" onclick="openEditProductModal(${p.db_id})">Edit</button>
+                    <button type="button" class="action-btn" onclick="toggleProduct(${p.db_id})">${p.is_visible ? "Hide" : "Show"}</button>
+                  </div>
+                  <div class="actions-utility">
+                    <button type="button" class="action-btn icon-only" title="Move Up" ${isFirst ? "disabled" : ""} onclick="moveProduct(${p.db_id}, -1)">↑</button>
+                    <button type="button" class="action-btn icon-only" title="Move Down" ${isLast ? "disabled" : ""} onclick="moveProduct(${p.db_id}, 1)">↓</button>
+                    <span class="order-pill">Order #${actualIdx + 1}</span>
+                    <button type="button" class="action-btn danger" onclick="deleteProduct(${p.db_id}, '${escapeHtml(p.name).replace(/'/g, "\\'")}')">Remove</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      // ------------------------------------------------------------------
+      // SECTION 2: RENDER PROJECTS GALLERY GRID
+      // ------------------------------------------------------------------
+      function renderProjectSectorPills() {
+        const sectors = ["All", ...new Set(projects.map((p) => p.category).filter(Boolean))];
+        const wrap = document.getElementById("projectSectorPills");
+        wrap.innerHTML = sectors
+          .map(
+            (s) => `
+          <button type="button" class="filter-pill ${activeProjSector === s ? "active" : ""}" data-sector="${escapeHtml(s)}">
+            ${escapeHtml(s === "All" ? `All Sectors (${projects.length})` : s)}
+          </button>`
+          )
+          .join("");
+        wrap.querySelectorAll(".filter-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeProjSector = btn.dataset.sector;
+            renderProjectSectorPills();
+            renderProjectsGrid();
+          });
+        });
+      }
+
+      function renderProjectsGrid() {
+        updateGlobalCounts();
+        const q = projSearch.trim().toLowerCase();
+        const filtered = projects.filter((pr) => {
+          const matchSector = activeProjSector === "All" || pr.category === activeProjSector;
+          const matchVis =
+            projVisFilter === "All" ||
+            (projVisFilter === "Visible" && pr.is_visible) ||
+            (projVisFilter === "Hidden" && !pr.is_visible);
+          const matchQ =
+            !q ||
+            pr.title.toLowerCase().includes(q) ||
+            pr.category.toLowerCase().includes(q) ||
+            pr.description.toLowerCase().includes(q) ||
+            pr.materials.toLowerCase().includes(q);
+          return matchSector && matchVis && matchQ;
+        });
+
+        const visibleCount = projects.filter((p) => p.is_visible).length;
+        document.getElementById("projectStatusText").textContent =
+          `Showing ${filtered.length} of ${projects.length} project showcase(s) (${visibleCount} visible on SR Steels site)`;
+
+        const grid = document.getElementById("projectsAdminGrid");
+        if (!filtered.length) {
+          grid.innerHTML = `
+            <div class="empty-gallery-state">
+              <h4>No Matching Project Gallery Items</h4>
+              <p>Try clearing your filter or add a new project showcase.</p>
+              <button type="button" class="btn-amber" onclick="openAddProjectModal()">+ Add Project</button>
+            </div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map((pr, idx) => {
+            const actualIdx = projects.findIndex((item) => item.db_id === pr.db_id);
+            const isFirst = actualIdx === 0;
+            const isLast = actualIdx === projects.length - 1;
+            const cover = (pr.images && pr.images[0]) || "/static/images/project/Commercial Buildings.jpg";
+
+            return `
+              <article class="photo-card ${pr.is_visible ? "" : "is-hidden"} card-enter" style="--stagger: ${idx * 40}ms;">
+                <div class="photo-media">
+                  <img src="${escapeHtml(cover)}" alt="${escapeHtml(pr.title)}" loading="lazy" onerror="this.src='/static/images/logo.jpeg'" />
+                  <span class="status-badge ${pr.is_visible ? "visible" : "hidden-badge"}">
+                    ${pr.is_visible ? "Visible" : "Hidden"}
+                  </span>
+                  <span class="meta-chip">${(pr.images || []).length} Photo(s)</span>
+                </div>
+
+                <div class="photo-body">
+                  <div class="brand-label">${escapeHtml(pr.category)}</div>
+                  <h3 class="photo-title">${escapeHtml(pr.title)}</h3>
+                  <p class="photo-caption">${escapeHtml(pr.description)}</p>
+                  <div class="project-materials-line"><strong>Materials:</strong> ${escapeHtml(pr.materials)}</div>
+                  <div class="photo-tags">
+                    <span>${escapeHtml(pr.location || "Hosur, Tamil Nadu")}</span>
+                    <span>${pr.views_count || 0} views</span>
+                  </div>
+                </div>
+
+                <div class="photo-actions">
+                  <div class="actions-primary">
+                    <button type="button" class="action-btn view-btn" onclick="openViewProjectModal(${pr.db_id})">View</button>
+                    <button type="button" class="action-btn" onclick="openEditProjectModal(${pr.db_id})">Edit</button>
+                    <button type="button" class="action-btn" onclick="toggleProject(${pr.db_id})">${pr.is_visible ? "Hide" : "Show"}</button>
+                  </div>
+                  <div class="actions-utility">
+                    <button type="button" class="action-btn icon-only" title="Move Up" ${isFirst ? "disabled" : ""} onclick="moveProject(${pr.db_id}, -1)">↑</button>
+                    <button type="button" class="action-btn icon-only" title="Move Down" ${isLast ? "disabled" : ""} onclick="moveProject(${pr.db_id}, 1)">↓</button>
+                    <span class="order-pill">Order #${actualIdx + 1}</span>
+                    <button type="button" class="action-btn danger" onclick="deleteProject(${pr.db_id}, '${escapeHtml(pr.title).replace(/'/g, "\\'")}')">Remove</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      // ------------------------------------------------------------------
+      // MODAL HELPERS
+      // ------------------------------------------------------------------
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.classList.remove("open");
+        });
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const openModals = Array.from(document.querySelectorAll(".modal-backdrop.open"));
+          if (openModals.length) openModals[openModals.length - 1].classList.remove("open");
+        }
+      });
+
+      // ------------------------------------------------------------------
+      // CATEGORY ADD / EDIT / TOGGLE / MOVE / DELETE
+      // ------------------------------------------------------------------
+      function openAddCategoryModal(fromProductModal = false) {
+        inlineCategoryReturn = Boolean(fromProductModal);
+        document.getElementById("categoryForm").reset();
+        catUploadedFile = null;
+        catClearUploaded = false;
+        document.getElementById("catIdInput").value = "";
+        document.getElementById("catActiveInput").checked = true;
+        document.getElementById("catImgPreview").src = "/static/images/core construction/cement.png";
+        document.getElementById("categoryModalTitle").textContent = "ADD PRODUCT CATALOG CATEGORY";
+        openModal("categoryModal");
+      }
+
+      window.openEditCategoryModal = (id) => {
+        const c = categories.find((item) => item.id === id);
+        if (!c) return;
+        inlineCategoryReturn = false;
+        catUploadedFile = null;
+        catClearUploaded = false;
+        document.getElementById("catIdInput").value = c.id;
+        document.getElementById("catNameInput").value = c.name;
+        document.getElementById("catChipInput").value = c.chip_label || "";
+        document.getElementById("catTagsInput").value = (c.meta_tags || []).join(", ");
+        document.getElementById("catIconInput").value = c.icon_class || "fa-solid fa-cubes";
+        document.getElementById("catDescInput").value = c.description || "";
+        document.getElementById("catImageUrlInput").value = c.image_url || "";
+        document.getElementById("catImgPreview").src = c.image;
+        document.getElementById("catActiveInput").checked = !!c.is_active;
+        document.getElementById("catImageFileInput").value = "";
+        document.getElementById("categoryModalTitle").textContent = `EDIT CATEGORY · ${c.name.toUpperCase()}`;
+        openModal("categoryModal");
+      };
+
+      document.getElementById("catImageUrlInput").addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        catUploadedFile = null;
+        catClearUploaded = true;
+        if (val) document.getElementById("catImgPreview").src = val;
+      });
+      document.getElementById("catImageFileInput").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        catUploadedFile = f;
+        catClearUploaded = false;
+        const reader = new FileReader();
+        reader.onload = () => { document.getElementById("catImgPreview").src = String(reader.result || ""); };
+        reader.readAsDataURL(f);
+      });
+
+      document.getElementById("categoryForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData();
+        const idVal = document.getElementById("catIdInput").value;
+        if (idVal) fd.append("id", idVal);
+        fd.append("name", document.getElementById("catNameInput").value.trim());
+        fd.append("chip_label", document.getElementById("catChipInput").value.trim());
+        fd.append("meta_tags", document.getElementById("catTagsInput").value.trim());
+        fd.append("icon_class", document.getElementById("catIconInput").value);
+        fd.append("description", document.getElementById("catDescInput").value.trim());
+        fd.append("image_url", document.getElementById("catImageUrlInput").value.trim());
+        fd.append("is_active", document.getElementById("catActiveInput").checked ? "true" : "false");
+        if (catClearUploaded) fd.append("clear_uploaded_image", "true");
+        if (catUploadedFile) fd.append("image", catUploadedFile);
+
+        const res = await fetch("{% url 'api_category_save' %}", {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() },
+          body: fd
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || "Could not save category");
+          return;
+        }
+        const saved = data.category;
+        const idx = categories.findIndex((c) => c.id === saved.id);
+        if (idx >= 0) {
+          const oldName = categories[idx].name;
+          categories[idx] = saved;
+          products.forEach((p) => { if (p.category_id === saved.id) p.category = saved.name; });
+          if (activeProdCat === oldName) activeProdCat = saved.name;
+        } else {
+          categories.push(saved);
+        }
+        renderCategoryControls();
+        if (inlineCategoryReturn) {
+          document.getElementById("prodCategoryInput").value = saved.id;
+          inlineCategoryReturn = false;
+        }
+        renderProductsGrid();
+        closeModal("categoryModal");
+        showToast(`Saved category "${saved.name}"`);
+      });
+
+      window.toggleCategory = async (id) => {
+        const res = await fetch(`/api/manage/categories/${id}/toggle/`, {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() }
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          const idx = categories.findIndex((c) => c.id === id);
+          if (idx >= 0) categories[idx] = data.category;
+          renderCategoryControls();
+          showToast(`Category "${data.category.name}" is now ${data.category.is_active ? "Active" : "Hidden"}`);
+        }
+      };
+
+      window.moveCategory = async (id, direction) => {
+        const res = await fetch(`/api/manage/categories/${id}/move/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+          body: JSON.stringify({ direction })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          categories = data.categories;
+          renderCategoryControls();
+          showToast("Updated category order");
+        }
+      };
+
+      window.deleteCategory = async (id, name, productCount) => {
+        const msg = productCount > 0
+          ? `Delete category "${name}" and its ${productCount} product(s)?`
+          : `Delete category "${name}"?`;
+        if (!confirm(msg)) return;
+        const res = await fetch(`/api/manage/categories/${id}/delete/`, {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() }
+        });
+        if (res.ok) {
+          categories = categories.filter((c) => c.id !== id);
+          products = products.filter((p) => p.category_id !== id);
+          if (activeProdCat === name) activeProdCat = "All";
+          renderCategoryControls();
+          populateBrandDropdown();
+          renderProductsGrid();
+          showToast(`Deleted category "${name}"`);
+        }
+      };
+
+      // ------------------------------------------------------------------
+      // PRODUCT ADD / EDIT / VIEW / TOGGLE / MOVE / DELETE
+      // ------------------------------------------------------------------
+      function addSpecRow(key = "", val = "") {
+        const wrap = document.getElementById("prodSpecsBuilder");
+        const row = document.createElement("div");
+        row.className = "spec-row-edit";
+        row.innerHTML = `
+          <input type="text" class="spec-key" placeholder="Spec Name (e.g. Thickness)" value="${escapeHtml(key)}" />
+          <input type="text" class="spec-val" placeholder="Spec Value (e.g. 0.45mm - 0.60mm)" value="${escapeHtml(val)}" />
+          <button type="button" class="action-btn danger" onclick="this.parentElement.remove()">×</button>
+        `;
+        wrap.appendChild(row);
+      }
+      document.getElementById("addSpecRowBtn").addEventListener("click", () => addSpecRow("", ""));
+
+      window.openAddProductModal = () => {
+        document.getElementById("productForm").reset();
+        prodUploadedFile = null;
+        prodClearUploaded = false;
+        document.getElementById("prodDbIdInput").value = "";
+        document.getElementById("prodVisibleInput").checked = true;
+        document.getElementById("prodImgPreview").src = "/static/images/core construction/structural-steel.png";
+        document.getElementById("prodSpecsBuilder").innerHTML = "";
+        addSpecRow("Dimensions", "Contact us for specifications");
+        addSpecRow("Material Grade", "Contact us for specifications");
+        if (activeProdCat !== "All") {
+          const catObj = categories.find((c) => c.name === activeProdCat);
+          if (catObj) document.getElementById("prodCategoryInput").value = catObj.id;
+        }
+        document.getElementById("productModalTitle").textContent = "ADD NEW PRODUCT";
+        openModal("productModal");
+      };
+
+      window.openEditProductModal = (dbId) => {
+        const p = products.find((item) => item.db_id === dbId);
+        if (!p) return;
+        prodUploadedFile = null;
+        prodClearUploaded = false;
+        document.getElementById("prodDbIdInput").value = p.db_id;
+        document.getElementById("prodNameInput").value = p.name;
+        document.getElementById("prodBrandInput").value = p.brand;
+        document.getElementById("prodCategoryInput").value = p.category_id;
+        document.getElementById("prodSubCategoryInput").value = p.subCategory || "";
+        document.getElementById("prodImageUrlInput").value = p.image_url || "";
+        document.getElementById("prodImgPreview").src = p.image;
+        document.getElementById("prodImageFileInput").value = "";
+        document.getElementById("prodDescInput").value = p.description || "";
+        document.getElementById("prodVariantsInput").value = (p.variants || []).join(", ");
+        document.getElementById("prodApplicationsInput").value = p.applications || "";
+        document.getElementById("prodVisibleInput").checked = !!p.is_visible;
+
+        const builder = document.getElementById("prodSpecsBuilder");
+        builder.innerHTML = "";
+        const entries = Object.entries(p.specs || {});
+        if (entries.length) {
+          entries.forEach(([k, v]) => addSpecRow(k, v));
+        } else {
+          addSpecRow("Specifications", "Contact us for specifications");
+        }
+        document.getElementById("productModalTitle").textContent = `EDIT PRODUCT · ${p.name.toUpperCase()}`;
+        openModal("productModal");
+      };
+
+      window.openViewProductModal = (dbId) => {
+        const p = products.find((item) => item.db_id === dbId);
+        if (!p) return;
+        const specsRows = Object.entries(p.specs || {})
+          .map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`)
+          .join("");
+        const variantsHtml = (p.variants || [])
+          .map((v) => `<span class="variant-chip">${escapeHtml(v)}</span>`)
+          .join("");
+
+        document.getElementById("viewProductBody").innerHTML = `
+          <div class="view-product-grid">
+            <img class="view-product-img" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" onerror="this.src='/static/images/logo.jpeg'" />
+            <div>
+              <span class="section-kicker">${escapeHtml(p.category)}${p.subCategory && p.subCategory !== p.category ? " · " + escapeHtml(p.subCategory) : ""}</span>
+              <div class="brand-label" style="margin-top:4px;">${escapeHtml(p.brand)}</div>
+              <h3 style="font-family:var(--font-display);font-size:1.75rem;margin-bottom:8px;">${escapeHtml(p.name)}</h3>
+              <p style="font-size:0.9rem;color:#4B5563;margin-bottom:10px;">${escapeHtml(p.description)}</p>
+              ${variantsHtml ? `<div class="variant-row" style="margin-bottom:12px;">${variantsHtml}</div>` : ""}
+              <p style="font-size:0.86rem;"><strong>Applications:</strong> ${escapeHtml(p.applications || "General construction use")}</p>
+              <table class="view-spec-table"><tbody>${specsRows || "<tr><th>Specs</th><td>Contact us for specifications</td></tr>"}</tbody></table>
+              <div class="modal-actions" style="margin-top:16px;">
+                <button type="button" class="btn-pill" onclick="closeViewAndEditProduct(${p.db_id})">✎ Edit This Product</button>
+                <button type="button" class="btn-amber" data-close-view="viewProductModal">Done</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.querySelector('[data-close-view="viewProductModal"]').addEventListener("click", () => closeModal("viewProductModal"));
+        openModal("viewProductModal");
+      };
+
+      window.closeViewAndEditProduct = (dbId) => {
+        closeModal("viewProductModal");
+        openEditProductModal(dbId);
+      };
+
+      document.getElementById("prodImageUrlInput").addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        prodUploadedFile = null;
+        prodClearUploaded = true;
+        if (val) document.getElementById("prodImgPreview").src = val;
+      });
+      document.getElementById("prodImageFileInput").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        prodUploadedFile = f;
+        prodClearUploaded = false;
+        const reader = new FileReader();
+        reader.onload = () => { document.getElementById("prodImgPreview").src = String(reader.result || ""); };
+        reader.readAsDataURL(f);
+      });
+
+      document.getElementById("productForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData();
+        const dbId = document.getElementById("prodDbIdInput").value;
+        if (dbId) fd.append("db_id", dbId);
+        fd.append("name", document.getElementById("prodNameInput").value.trim());
+        fd.append("brand", document.getElementById("prodBrandInput").value.trim());
+        fd.append("category_id", document.getElementById("prodCategoryInput").value);
+        fd.append("sub_category", document.getElementById("prodSubCategoryInput").value.trim());
+        fd.append("description", document.getElementById("prodDescInput").value.trim());
+        fd.append("variants", document.getElementById("prodVariantsInput").value.trim());
+        fd.append("applications", document.getElementById("prodApplicationsInput").value.trim());
+        fd.append("image_url", document.getElementById("prodImageUrlInput").value.trim());
+        fd.append("is_visible", document.getElementById("prodVisibleInput").checked ? "true" : "false");
+        if (prodClearUploaded) fd.append("clear_uploaded_image", "true");
+
+        const specsObj = {};
+        document.querySelectorAll("#prodSpecsBuilder .spec-row-edit").forEach((row) => {
+          const k = row.querySelector(".spec-key").value.trim();
+          const v = row.querySelector(".spec-val").value.trim();
+          if (k) specsObj[k] = v || "Contact us for specifications";
+        });
+        fd.append("specs", JSON.stringify(specsObj));
+        if (prodUploadedFile) fd.append("image", prodUploadedFile);
+
+        const res = await fetch("{% url 'api_product_save' %}", {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() },
+          body: fd
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || "Could not save product");
+          return;
+        }
+        const saved = data.product;
+        const idx = products.findIndex((p) => p.db_id === saved.db_id);
+        if (idx >= 0) products[idx] = saved;
+        else products.push(saved);
+
+        renderCategoryControls();
+        populateBrandDropdown();
+        renderProductsGrid();
+        closeModal("productModal");
+        showToast(`Saved product "${saved.name}"`);
+      });
+
+      window.toggleProduct = async (dbId) => {
+        const res = await fetch(`/api/manage/products/${dbId}/toggle/`, {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() }
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          const idx = products.findIndex((p) => p.db_id === dbId);
+          if (idx >= 0) products[idx] = data.product;
+          renderProductsGrid();
+          showToast(`"${data.product.name}" is now ${data.product.is_visible ? "Visible" : "Hidden"}`);
+        }
+      };
+
+      window.moveProduct = async (dbId, direction) => {
+        const res = await fetch(`/api/manage/products/${dbId}/move/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+          body: JSON.stringify({ direction })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          products = data.products;
+          renderProductsGrid();
+          showToast("Updated product order");
+        }
+      };
+
+      window.deleteProduct = async (dbId, name) => {
+        if (!confirm(`Remove "${name}" from Product Catalog?`)) return;
+        const res = await fetch(`/api/manage/products/${dbId}/delete/`, {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() }
+        });
+        if (res.ok) {
+          products = products.filter((p) => p.db_id !== dbId);
+          renderCategoryControls();
+          populateBrandDropdown();
+          renderProductsGrid();
+          showToast(`Removed "${name}"`);
+        }
+      };
+
+      // ------------------------------------------------------------------
+      // PROJECTS GALLERY ADD / EDIT / VIEW / TOGGLE / MOVE / DELETE
+      // ------------------------------------------------------------------
+      function renderProjDraftImages() {
+        const list = document.getElementById("projImagesList");
+        if (!projDraftImages.length) {
+          list.innerHTML = `<div style="grid-column:1/-1;padding:14px;background:var(--bg-row);border-radius:10px;font-size:0.82rem;color:#6B6D72;text-align:center;">No gallery images added yet. Paste a URL/path or upload image(s) above.</div>`;
+          return;
+        }
+        list.innerHTML = projDraftImages
+          .map(
+            (img, idx) => `
+          <div class="multi-img-item">
+            <img src="${escapeHtml(img.previewUrl || img.url)}" alt="Project photo ${idx + 1}" onerror="this.src='/static/images/logo.jpeg'" />
+            <input type="text" class="multi-img-caption" placeholder="Caption (optional)" value="${escapeHtml(img.caption || "")}" oninput="updateDraftProjCaption(${idx}, this.value)" />
+            <div class="multi-img-controls">
+              <span style="font-size:0.72rem;font-weight:700;">#${idx + 1}</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="action-btn icon-only" ${idx === 0 ? "disabled" : ""} onclick="moveDraftProjImg(${idx}, -1)">←</button>
+                <button type="button" class="action-btn icon-only" ${idx === projDraftImages.length - 1 ? "disabled" : ""} onclick="moveDraftProjImg(${idx}, 1)">→</button>
+                <button type="button" class="action-btn danger" style="padding:4px 7px;" onclick="removeDraftProjImg(${idx})">×</button>
+              </div>
+            </div>
+          </div>`
+          )
+          .join("");
+      }
+
+      window.updateDraftProjCaption = (idx, val) => {
+        if (projDraftImages[idx]) projDraftImages[idx].caption = val;
+      };
+      window.moveDraftProjImg = (idx, dir) => {
+        const target = idx + dir;
+        if (target < 0 || target >= projDraftImages.length) return;
+        const [item] = projDraftImages.splice(idx, 1);
+        projDraftImages.splice(target, 0, item);
+        renderProjDraftImages();
+      };
+      window.removeDraftProjImg = (idx) => {
+        projDraftImages.splice(idx, 1);
+        renderProjDraftImages();
+      };
+
+      document.getElementById("projAddUrlBtn").addEventListener("click", () => {
+        const inp = document.getElementById("projNewImgUrl");
+        const url = inp.value.trim();
+        if (!url) return;
+        projDraftImages.push({ kind: "url", url, previewUrl: url, caption: "" });
+        inp.value = "";
+        renderProjDraftImages();
+      });
+
+      document.getElementById("projUploadImgInput").addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []);
+        files.forEach((f) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            projDraftImages.push({ kind: "upload", file: f, previewUrl: String(reader.result || ""), caption: "" });
+            renderProjDraftImages();
+          };
+          reader.readAsDataURL(f);
+        });
+        e.target.value = "";
+      });
+
+      window.openAddProjectModal = () => {
+        document.getElementById("projectForm").reset();
+        document.getElementById("projDbIdInput").value = "";
+        document.getElementById("projLocationInput").value = "Hosur, Tamil Nadu";
+        document.getElementById("projVisibleInput").checked = true;
+        projDraftImages = [];
+        renderProjDraftImages();
+        document.getElementById("projectModalTitle").textContent = "ADD PROJECT GALLERY ITEM";
+        openModal("projectModal");
+      };
+
+      window.openEditProjectModal = (dbId) => {
+        const pr = projects.find((item) => item.db_id === dbId);
+        if (!pr) return;
+        document.getElementById("projDbIdInput").value = pr.db_id;
+        document.getElementById("projTitleInput").value = pr.title;
+        document.getElementById("projCategoryInput").value = pr.category;
+        document.getElementById("projMaterialsInput").value = pr.materials;
+        document.getElementById("projLocationInput").value = pr.location || "Hosur, Tamil Nadu";
+        document.getElementById("projDescInput").value = pr.description;
+        document.getElementById("projVisibleInput").checked = !!pr.is_visible;
+
+        projDraftImages = (pr.image_records || []).map((rec) => ({
+          kind: "existing",
+          id: rec.id,
+          url: rec.url,
+          previewUrl: rec.url,
+          caption: rec.caption || ""
+        }));
+        renderProjDraftImages();
+        document.getElementById("projectModalTitle").textContent = `EDIT PROJECT · ${pr.title.toUpperCase()}`;
+        openModal("projectModal");
+      };
+
+      function renderViewProjectModalContent() {
+        if (!viewProjData) return;
+        const imgs = viewProjData.images && viewProjData.images.length ? viewProjData.images : ["/static/images/project/Commercial Buildings.jpg"];
+        const hasMulti = imgs.length > 1;
+        const thumbs = hasMulti
+          ? imgs.map((src, i) => `<img src="${escapeHtml(src)}" class="view-gallery-thumb ${i === viewProjIdx ? "active" : ""}" onclick="setViewProjImg(${i})" alt="Thumb ${i + 1}" />`).join("")
+          : "";
+        const activeRec = (viewProjData.image_records || [])[viewProjIdx];
+        const caption = activeRec && activeRec.caption ? activeRec.caption : "";
+
+        document.getElementById("viewProjectBody").innerHTML = `
+          <div class="view-gallery-stage">
+            <img src="${escapeHtml(imgs[viewProjIdx])}" alt="${escapeHtml(viewProjData.title)}" onerror="this.src='/static/images/logo.jpeg'" />
+            ${hasMulti ? `
+              <button type="button" class="view-gallery-nav prev" onclick="stepViewProjImg(-1)" aria-label="Previous">‹</button>
+              <button type="button" class="view-gallery-nav next" onclick="stepViewProjImg(1)" aria-label="Next">›</button>
+            ` : ""}
+          </div>
+          ${hasMulti ? `<div class="view-gallery-thumbs">${thumbs}</div>` : `<div style="height:14px;"></div>`}
+          <span class="section-kicker">${escapeHtml(viewProjData.category)}</span>
+          <h3 style="font-family:var(--font-display);font-size:1.75rem;margin-bottom:4px;">${escapeHtml(viewProjData.title)}</h3>
+          ${caption ? `<p style="font-size:0.8rem;color:#6B6D72;margin-bottom:8px;">Photo: ${escapeHtml(caption)}</p>` : ""}
+          <p style="font-size:0.92rem;color:#4B5563;margin-bottom:10px;">${escapeHtml(viewProjData.description)}</p>
+          <p style="font-size:0.88rem;margin-bottom:4px;"><strong>Materials Supplied:</strong> ${escapeHtml(viewProjData.materials)}</p>
+          <p style="font-size:0.86rem;color:#6B6D72;"><strong>Location:</strong> ${escapeHtml(viewProjData.location || "Hosur, Tamil Nadu")}</p>
+          <div class="modal-actions" style="margin-top:16px;">
+            <button type="button" class="btn-pill" onclick="closeViewAndEditProject(${viewProjData.db_id})">✎ Edit This Project</button>
+            <button type="button" class="btn-amber" onclick="document.getElementById('viewProjectModal').classList.remove('open')">Done</button>
+          </div>
+        `;
+      }
+
+      window.openViewProjectModal = (dbId) => {
+        viewProjData = projects.find((item) => item.db_id === dbId);
+        if (!viewProjData) return;
+        viewProjIdx = 0;
+        renderViewProjectModalContent();
+        openModal("viewProjectModal");
+      };
+      window.stepViewProjImg = (delta) => {
+        const len = (viewProjData && viewProjData.images && viewProjData.images.length) || 1;
+        viewProjIdx = (viewProjIdx + delta + len) % len;
+        renderViewProjectModalContent();
+      };
+      window.setViewProjImg = (i) => {
+        viewProjIdx = i;
+        renderViewProjectModalContent();
+      };
+      window.closeViewAndEditProject = (dbId) => {
+        closeModal("viewProjectModal");
+        openEditProjectModal(dbId);
+      };
+
+      document.getElementById("projectForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData();
+        const dbId = document.getElementById("projDbIdInput").value;
+        if (dbId) fd.append("db_id", dbId);
+        fd.append("title", document.getElementById("projTitleInput").value.trim());
+        fd.append("category", document.getElementById("projCategoryInput").value.trim());
+        fd.append("materials", document.getElementById("projMaterialsInput").value.trim());
+        fd.append("location", document.getElementById("projLocationInput").value.trim());
+        fd.append("description", document.getElementById("projDescInput").value.trim());
+        fd.append("is_visible", document.getElementById("projVisibleInput").checked ? "true" : "false");
+
+        const manifest = [];
+        projDraftImages.forEach((item) => {
+          if (item.kind === "existing") {
+            manifest.push({ kind: "existing", id: item.id, caption: item.caption || "" });
+          } else if (item.kind === "url") {
+            manifest.push({ kind: "url", url: item.url, caption: item.caption || "" });
+          } else if (item.kind === "upload" && item.file) {
+            manifest.push({ kind: "upload", caption: item.caption || "" });
+            fd.append("uploaded_images", item.file);
+          }
+        });
+        fd.append("image_manifest", JSON.stringify(manifest));
+
+        const res = await fetch("{% url 'api_project_save' %}", {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() },
+          body: fd
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || "Could not save project");
+          return;
+        }
+        const saved = data.project;
+        const idx = projects.findIndex((p) => p.db_id === saved.db_id);
+        if (idx >= 0) projects[idx] = saved;
+        else projects.push(saved);
+
+        renderProjectSectorPills();
+        renderProjectsGrid();
+        closeModal("projectModal");
+        showToast(`Saved project "${saved.title}"`);
+      });
+
+      window.toggleProject = async (dbId) => {
+        const res = await fetch(`/api/manage/projects/${dbId}/toggle/`, {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() }
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          const idx = projects.findIndex((p) => p.db_id === dbId);
+          if (idx >= 0) projects[idx] = data.project;
+          renderProjectsGrid();
+          showToast(`"${data.project.title}" is now ${data.project.is_visible ? "Visible" : "Hidden"}`);
+        }
+      };
+
+      window.moveProject = async (dbId, direction) => {
+        const res = await fetch(`/api/manage/projects/${dbId}/move/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+          body: JSON.stringify({ direction })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          projects = data.projects;
+          renderProjectsGrid();
+          showToast("Updated project order");
+        }
+      };
+
+      window.deleteProject = async (dbId, title) => {
+        if (!confirm(`Remove "${title}" from Projects Gallery?`)) return;
+        const res = await fetch(`/api/manage/projects/${dbId}/delete/`, {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() }
+        });
+        if (res.ok) {
+          projects = projects.filter((p) => p.db_id !== dbId);
+          renderProjectSectorPills();
+          renderProjectsGrid();
+          showToast(`Removed "${title}"`);
+        }
+      };
+
+      // ------------------------------------------------------------------
+      // WIRE BUTTONS, FILTERS, SEARCH, SYNC & SIDEBAR
+      // ------------------------------------------------------------------
+      document.getElementById("addCategoryBtn").addEventListener("click", () => openAddCategoryModal(false));
+      document.getElementById("inlineAddCatBtn").addEventListener("click", () => openAddCategoryModal(true));
+
+      document.getElementById("addProductBtn").addEventListener("click", openAddProductModal);
+      document.getElementById("addProjectBtn").addEventListener("click", openAddProjectModal);
+
+      document.getElementById("productBrandFilter").addEventListener("change", renderProductsGrid);
+      document.getElementById("productVisibilityFilter").addEventListener("change", (e) => {
+        prodVisFilter = e.target.value;
+        renderProductsGrid();
+      });
+      document.getElementById("productSearchInput").addEventListener("input", (e) => {
+        prodSearch = e.target.value;
+        renderProductsGrid();
+      });
+
+      document.getElementById("projectVisibilityFilter").addEventListener("change", (e) => {
+        projVisFilter = e.target.value;
+        renderProjectsGrid();
+      });
+      document.getElementById("projectSearchInput").addEventListener("input", (e) => {
+        projSearch = e.target.value;
+        renderProjectsGrid();
+      });
+
+      document.getElementById("refreshBtn").addEventListener("click", () => window.location.reload());
+
+      document.getElementById("syncDefaultsBtn").addEventListener("click", async () => {
+        const res = await fetch("{% url 'api_seed_defaults' %}", {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() }
+        });
+        if (res.ok) {
+          showToast("Restored missing SR Steels defaults! Reloading...");
+          setTimeout(() => window.location.reload(), 700);
+        }
+      });
+
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("sidebarOverlay");
+      const closeSidebar = () => {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("open");
+      };
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+        sidebar.classList.add("open");
+        overlay.classList.add("open");
+      });
+      document.getElementById("sidebarCloseBtn").addEventListener("click", closeSidebar);
+      overlay.addEventListener("click", closeSidebar);
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      renderCategoryControls();
+      populateBrandDropdown();
+      renderProductsGrid();
+      renderProjectSectorPills();
+      renderProjectsGrid();
+    });
+  </script>
+  <script src="{% static 'admin/motion.js' %}"></script>
+</body>
+</html>

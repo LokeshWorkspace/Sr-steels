@@ -1,0 +1,457 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="{% static 'images/logo.jpeg' %}" type="image/jpeg" />
+  <title>SR Steels Admin — Site & Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'admin/settings.css' %}" />
+  <link rel="stylesheet" href="{% static 'admin/premium.css' %}" />
+</head>
+<body>
+  <div class="admin-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-header">
+          <div class="brand-logo">
+            <img src="{% static 'images/logo.jpeg' %}" alt="SR Steels Logo" />
+          </div>
+          <div class="brand-text">
+            <h1>SR STEELS ADMIN</h1>
+            <span>{{ site_settings.admin_subdomain }}</span>
+          </div>
+          <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close Menu">×</button>
+        </div>
+
+        <nav class="nav-menu" aria-label="Admin Navigation">
+          <a class="nav-item" href="{% url 'admin_dashboard' %}">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/>
+              </svg>
+            </span>
+            <span class="nav-label">Analytics & Overview</span>
+          </a>
+
+          <a class="nav-item" href="{% url 'admin_gallery' %}">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/>
+              </svg>
+            </span>
+            <span class="nav-label">Catalog & Gallery</span>
+            <span class="nav-badge">{{ sidebar_gallery_total }}</span>
+          </a>
+
+          <a class="nav-item" href="{% url 'admin_quotes' %}">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </span>
+            <span class="nav-label">Quote Enquiries</span>
+            <span class="nav-badge amber">{{ sidebar_enquiry_count }}</span>
+          </a>
+
+          <a class="nav-item active" href="{% url 'admin_settings' %}" aria-current="page">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </span>
+            <span class="nav-label">Site & Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span>SR Steels · Live Backend</span>
+        </div>
+        <a href="{% url 'home' %}" class="sidebar-btn outline">
+          Open SR Steels Site ↗
+        </a>
+        <a href="{% url 'admin_logout' %}" class="sidebar-btn ghost">Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu">
+            <span></span><span></span><span></span>
+          </button>
+          <div>
+            <h2 class="page-title">SR STEELS — SITE & SETTINGS</h2>
+            <p class="page-subtitle">Update business contact details, WhatsApp routing, authorized staff accounts, and catalog defaults</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn-pill" id="refreshSettingsBtn">
+            <span class="refresh-icon">↻</span> Refresh
+          </button>
+          <div class="user-chip" title="{{ site_settings.email }}">
+            <span class="avatar-dot">SR</span>
+            <span class="user-email">{{ site_settings.email }}</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="settings-grid">
+        <!-- 1. SR Steels Contact & Business Details -->
+        <section class="settings-card reveal-item" style="--delay: 40ms;">
+          <div class="card-head">
+            <h3>SR STEELS BUSINESS & CONTACT SETTINGS</h3>
+            <p>Saved changes immediately update the Contact Us section, Footer, and WhatsApp/Call links on the live website</p>
+          </div>
+
+          <form class="settings-form" id="siteSettingsForm">
+            <div class="settings-form-grid">
+              <label>
+                <span>Company Name</span>
+                <input type="text" id="setCompanyName" required />
+              </label>
+              <label>
+                <span>Owner / Managing Director Name</span>
+                <input type="text" id="setProprietor" required />
+              </label>
+            </div>
+
+            <div class="settings-form-grid">
+              <label>
+                <span>Primary Call Number</span>
+                <input type="text" id="setPhone" required />
+              </label>
+              <label>
+                <span>WhatsApp Business Number</span>
+                <input type="text" id="setWhatsapp" required />
+              </label>
+            </div>
+
+            <div class="settings-form-grid">
+              <label>
+                <span>Official Email</span>
+                <input type="email" id="setEmail" required />
+              </label>
+              <label>
+                <span>City / Region</span>
+                <input type="text" id="setCityState" required />
+              </label>
+            </div>
+
+            <label>
+              <span>Yard / Office Address</span>
+              <textarea id="setAddress" rows="2" required></textarea>
+            </label>
+
+            <label>
+              <span>Default WhatsApp Greeting</span>
+              <textarea id="setWaGreeting" rows="2"></textarea>
+            </label>
+
+            <div class="settings-form-grid">
+              <label>
+                <span>Website Domain</span>
+                <input type="text" id="setDomain" />
+              </label>
+              <label>
+                <span>Admin Subdomain</span>
+                <input type="text" id="setAdminSubdomain" />
+              </label>
+            </div>
+
+            <label class="toggle-row">
+              <span>Exclude admin test hits from public analytics</span>
+              <input type="checkbox" id="setFilterAdmin" />
+            </label>
+
+            <button type="submit" class="btn-amber">Save SR Steels Settings</button>
+          </form>
+        </section>
+
+        <!-- 2. Authorized Admin Accounts -->
+        <section class="settings-card reveal-item" style="--delay: 100ms;">
+          <div class="card-head">
+            <h3>AUTHORIZED SR STEELS ADMIN ACCOUNTS</h3>
+            <p>Create or manage staff accounts that can sign into the SR Steels Admin Control Center</p>
+          </div>
+
+          <form class="auth-form" id="authorizeForm" style="grid-template-columns:1fr 1fr;">
+            <input type="email" id="adminEmailInput" placeholder="staff@srsteels.in" required aria-label="Staff email" />
+            <input type="text" id="adminNameInput" placeholder="Full name" required aria-label="Full name" />
+            <input type="password" id="adminPassInput" placeholder="Initial password (min 6 chars)" required aria-label="Initial password" />
+            <button type="submit" class="btn-amber">Add Admin User</button>
+          </form>
+
+          <p class="card-footnote compact">
+            New accounts are stored in Django Authentication with staff access to <code>/manage/</code>.
+          </p>
+
+          <div class="accounts-list" id="accountsList"></div>
+        </section>
+
+        <!-- 3. SR Steels Backend & Architecture Summary -->
+        <section class="settings-card reveal-item" style="--delay: 160ms;">
+          <div class="card-head">
+            <h3>SR STEELS SYSTEM & BACKEND SUMMARY</h3>
+            <p>Live Django backend powering Product Catalog, Projects Gallery, and Quote Enquiries</p>
+          </div>
+
+          <div class="status-pill-row">
+            <span class="live-badge">
+              <i class="live-dot"></i> LIVE · DJANGO BACKEND ACTIVE
+            </span>
+          </div>
+
+          <div class="kv-stack">
+            <div class="kv-row">
+              <span>Business Identity</span>
+              <strong>{{ site_settings.company_name }} (Est. {{ site_settings.established_year }})</strong>
+            </div>
+            <div class="kv-row">
+              <span>Location</span>
+              <strong>{{ site_settings.city_state }}</strong>
+            </div>
+            <div class="kv-row">
+              <span>Backend Engine</span>
+              <code class="mono-tag">Django 5.2 + SQLite3</code>
+            </div>
+            <div class="kv-row">
+              <span>Media Upload Storage</span>
+              <code class="mono-tag">/media/products/ & /media/projects/</code>
+            </div>
+            <div class="kv-row">
+              <span>Catalog & Gallery Items</span>
+              <strong>{{ sidebar_product_count }} Products · {{ sidebar_project_count }} Projects</strong>
+            </div>
+            <div class="kv-row">
+              <span>Django Built-in Admin</span>
+              <a href="/admin/" style="color:var(--text-primary);font-weight:700;">Open /admin/ ↗</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Maintenance & Diagnostics -->
+        <section class="settings-card reveal-item" style="--delay: 220ms;">
+          <div class="card-head">
+            <h3>MAINTENANCE & DIAGNOSTICS</h3>
+            <p>Restore starter SR Steels items or test live telemetry recording</p>
+          </div>
+
+          <div class="diag-actions">
+            <button type="button" class="diag-btn" id="syncDefaultsBtn">
+              <span>Restore Missing Default SR Steels Categories, Products & Projects</span>
+              <span class="diag-tag" id="lastSyncTag">Non-destructive</span>
+            </button>
+
+            <button type="button" class="diag-btn" id="recordEventBtn">
+              <span>Record Test Analytics Event</span>
+              <span class="diag-tag" id="lastEventTag">Ready</span>
+            </button>
+          </div>
+
+          <div class="diag-log" id="diagLog"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script id="settingsSeed" type="application/json">{{ settings_json|safe }}</script>
+  <script id="staffSeed" type="application/json">{{ staff_json|safe }}</script>
+  <script id="logsSeed" type="application/json">{{ recent_logs_json|safe }}</script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      function getCsrfToken() {
+        const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : "";
+      }
+
+      const siteCfg = JSON.parse(document.getElementById("settingsSeed").textContent || "{}");
+      let accounts = JSON.parse(document.getElementById("staffSeed").textContent || "[]");
+      const initialLogs = JSON.parse(document.getElementById("logsSeed").textContent || "[]");
+
+      // Populate settings form
+      document.getElementById("setCompanyName").value = siteCfg.company_name || "SR Steels";
+      document.getElementById("setProprietor").value = siteCfg.proprietor_name || "MD";
+      document.getElementById("setPhone").value = siteCfg.primary_phone || "7010568668";
+      document.getElementById("setWhatsapp").value = siteCfg.whatsapp_number || "8072862688";
+      document.getElementById("setEmail").value = siteCfg.email || "srsteels02@gmail.com";
+      document.getElementById("setCityState").value = siteCfg.city_state || "Hosur, Tamil Nadu";
+      document.getElementById("setAddress").value = siteCfg.address || "";
+      document.getElementById("setWaGreeting").value = siteCfg.whatsapp_greeting || "";
+      document.getElementById("setDomain").value = siteCfg.domain_name || "srsteels.in";
+      document.getElementById("setAdminSubdomain").value = siteCfg.admin_subdomain || "admin.srsteels.in";
+      document.getElementById("setFilterAdmin").checked = siteCfg.filter_admin_test !== false;
+
+      document.getElementById("siteSettingsForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = {
+          company_name: document.getElementById("setCompanyName").value.trim(),
+          proprietor_name: document.getElementById("setProprietor").value.trim(),
+          primary_phone: document.getElementById("setPhone").value.trim(),
+          whatsapp_number: document.getElementById("setWhatsapp").value.trim(),
+          email: document.getElementById("setEmail").value.trim(),
+          city_state: document.getElementById("setCityState").value.trim(),
+          address: document.getElementById("setAddress").value.trim(),
+          whatsapp_greeting: document.getElementById("setWaGreeting").value.trim(),
+          domain_name: document.getElementById("setDomain").value.trim(),
+          admin_subdomain: document.getElementById("setAdminSubdomain").value.trim(),
+          filter_admin_test: document.getElementById("setFilterAdmin").checked
+        };
+        const res = await fetch("{% url 'api_settings_save' %}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          prependLog("Updated SR Steels business & contact settings", "Settings");
+          showToast("SR Steels settings saved!");
+        } else {
+          showToast("Failed to save settings");
+        }
+      });
+
+      function renderAccounts() {
+        document.getElementById("accountsList").innerHTML = accounts
+          .map(
+            (acc, idx) => `
+          <div class="account-item account-enter" style="--acc-delay: ${idx * 50}ms;">
+            <div class="account-info">
+              <strong>${escapeHtml(acc.email)}</strong>
+              <span>(${escapeHtml(acc.name)}${acc.is_superuser ? " · Owner" : ""})</span>
+            </div>
+            <div class="account-right">
+              <span class="active-pill">${escapeHtml(acc.status)}</span>
+              ${!acc.is_superuser ? `<button type="button" class="revoke-btn" onclick="revokeAccount(${acc.id})" title="Revoke access">×</button>` : ""}
+            </div>
+          </div>`
+          )
+          .join("");
+      }
+
+      window.revokeAccount = async (id) => {
+        const res = await fetch(`/api/manage/staff/${id}/remove/`, {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() }
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          accounts = accounts.filter((a) => a.id !== id);
+          renderAccounts();
+          prependLog("Revoked staff admin account", "Security");
+          showToast("Removed staff admin account");
+        } else {
+          showToast(data.error || "Cannot remove account");
+        }
+      };
+
+      document.getElementById("authorizeForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+        const name = document.getElementById("adminNameInput").value.trim();
+        const password = document.getElementById("adminPassInput").value;
+        const res = await fetch("{% url 'api_staff_add' %}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+          body: JSON.stringify({ email, name, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || "Could not add admin user");
+          return;
+        }
+        accounts.push(data.account);
+        renderAccounts();
+        e.target.reset();
+        prependLog(`Authorized ${email} (${name})`, "Security");
+        showToast(`Added admin account ${email}`);
+      });
+
+      const diagLog = document.getElementById("diagLog");
+      function prependLog(message, badge) {
+        const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        const entry = document.createElement("div");
+        entry.className = "diag-log-item log-pop";
+        entry.innerHTML = `<span>${escapeHtml(message)}</span><small>${escapeHtml(badge)} · ${escapeHtml(now)}</small>`;
+        diagLog.prepend(entry);
+        while (diagLog.children.length > 5) diagLog.removeChild(diagLog.lastElementChild);
+      }
+
+      initialLogs.slice(0, 4).reverse().forEach((l) => {
+        const entry = document.createElement("div");
+        entry.className = "diag-log-item";
+        entry.innerHTML = `<span>${escapeHtml(l.detail)}</span><small>${escapeHtml(l.event_type)} · ${escapeHtml(l.created_at)}</small>`;
+        diagLog.prepend(entry);
+      });
+
+      document.getElementById("syncDefaultsBtn").addEventListener("click", async () => {
+        const res = await fetch("{% url 'api_seed_defaults' %}", {
+          method: "POST",
+          headers: { "X-CSRFToken": getCsrfToken() }
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          document.getElementById("lastSyncTag").textContent = `${data.counts.products} Products · ${data.counts.projects} Projects`;
+          prependLog("Verified & restored default SR Steels catalog & projects", "Sync");
+          showToast("Default SR Steels items verified");
+        }
+      });
+
+      document.getElementById("recordEventBtn").addEventListener("click", async () => {
+        const res = await fetch("{% url 'api_track_event' %}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+          body: JSON.stringify({ event_type: "admin_test", detail: "SR Steels Admin Telemetry Check", device: "desktop", source: "admin_settings" })
+        });
+        if (res.ok) {
+          document.getElementById("lastEventTag").textContent = "Recorded ✓";
+          prependLog("Recorded SR Steels diagnostic event", "Telemetry");
+          showToast("Recorded diagnostic event");
+        }
+      });
+
+      document.getElementById("refreshSettingsBtn").addEventListener("click", () => window.location.reload());
+
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("sidebarOverlay");
+      const closeSidebar = () => { sidebar.classList.remove("open"); overlay.classList.remove("open"); };
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => { sidebar.classList.add("open"); overlay.classList.add("open"); });
+      document.getElementById("sidebarCloseBtn").addEventListener("click", closeSidebar);
+      overlay.addEventListener("click", closeSidebar);
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      renderAccounts();
+    });
+  </script>
+  <script src="{% static 'admin/motion.js' %}"></script>
+</body>
+</html>
