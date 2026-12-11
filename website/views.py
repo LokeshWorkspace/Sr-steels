@@ -1,7 +1,9 @@
 import json
+import os
 from collections import Counter
 from urllib.parse import quote_plus
 
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.db import transaction
 from django.db.models import Count, F, Max
@@ -23,14 +25,24 @@ from .models import (
 )
 from .seed import ensure_seed_data
 
-ALLOWED_IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'}
+ALLOWED_IMAGE_EXTENSIONS = {
+    '.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg', '.avif', '.jfif', '.bmp', '.ico', '.tif', '.tiff'
+}
 
 
 def _is_valid_image_file(uploaded_file):
     if not uploaded_file:
         return False
-    name = (uploaded_file.name or '').lower()
-    return any(name.endswith(ext) for ext in ALLOWED_IMAGE_EXTENSIONS)
+    name = (uploaded_file.name or '').lower().strip()
+    if any(name.endswith(ext) for ext in ALLOWED_IMAGE_EXTENSIONS):
+        return True
+    content_type = (getattr(uploaded_file, 'content_type', '') or '').lower()
+    return '.' not in os.path.basename(name) and content_type.startswith('image/')
+
+
+def _ensure_media_dir(subdir=''):
+    target = os.path.join(str(settings.MEDIA_ROOT), subdir) if subdir else str(settings.MEDIA_ROOT)
+    os.makedirs(target, exist_ok=True)
 
 
 def _parse_json_field(raw, default):
@@ -420,14 +432,20 @@ def api_category_save(request):
 
     uploaded = request.FILES.get('image')
     image_url = (request.POST.get('image_url') or '').strip()
+    clear_uploaded = request.POST.get('clear_uploaded_image') == 'true'
     if uploaded:
         if not _is_valid_image_file(uploaded):
-            return JsonResponse({'ok': False, 'error': 'Unsupported image format.'}, status=400)
+            return JsonResponse(
+                {'ok': False, 'error': 'Unsupported image format. Please upload JPG, PNG, WEBP, AVIF, GIF, or SVG.'},
+                status=400,
+            )
+        _ensure_media_dir('categories')
         category.image = uploaded
+    elif clear_uploaded:
+        category.image = None
+        category.image_url = image_url
     elif image_url:
         category.image_url = image_url
-        if request.POST.get('clear_uploaded_image') == 'true':
-            category.image = None
 
     category.save()
     ActivityEvent.objects.create(
@@ -540,14 +558,20 @@ def api_product_save(request):
 
     uploaded = request.FILES.get('image')
     image_url = (request.POST.get('image_url') or '').strip()
+    clear_uploaded = request.POST.get('clear_uploaded_image') == 'true'
     if uploaded:
         if not _is_valid_image_file(uploaded):
-            return JsonResponse({'ok': False, 'error': 'Unsupported image format.'}, status=400)
+            return JsonResponse(
+                {'ok': False, 'error': 'Unsupported image format. Please upload JPG, PNG, WEBP, AVIF, GIF, or SVG.'},
+                status=400,
+            )
+        _ensure_media_dir('products')
         product.image = uploaded
+    elif clear_uploaded:
+        product.image = None
+        product.image_url = image_url
     elif image_url:
         product.image_url = image_url
-        if request.POST.get('clear_uploaded_image') == 'true':
-            product.image = None
 
     product.save()
     ActivityEvent.objects.create(
@@ -621,6 +645,17 @@ def api_project_save(request):
     if not title or not category:
         return JsonResponse({'ok': False, 'error': 'Project title and sector/category are required.'}, status=400)
 
+    manifest = _parse_json_field(request.POST.get('image_manifest'), None)
+    uploaded_files = request.FILES.getlist('uploaded_images')
+    for f in uploaded_files:
+        if not _is_valid_image_file(f):
+            return JsonResponse(
+                {'ok': False, 'error': f'Unsupported image format for "{getattr(f, "name", "file")}".'},
+                status=400,
+            )
+    if uploaded_files:
+        _ensure_media_dir('projects')
+
     if db_id:
         project = get_object_or_404(ProjectItem, pk=db_id)
     else:
@@ -643,8 +678,6 @@ def api_project_save(request):
     project.save()
 
     # Sync gallery images from manifest JSON + uploaded files
-    manifest = _parse_json_field(request.POST.get('image_manifest'), None)
-    uploaded_files = request.FILES.getlist('uploaded_images')
 
     if isinstance(manifest, list):
         existing_map = {img.id: img for img in project.gallery_images.all()}
@@ -832,7 +865,7 @@ def api_settings_save(request):
         'domain_name',
         'admin_subdomain',
     ):
-        if field in data and str(data.get(field)).strip():
+        if field in data and data.get(field) is not None and str(data.get(field)).strip():
             setattr(settings_obj, field, str(data.get(field)).strip())
     if 'filter_admin_test' in data:
         settings_obj.filter_admin_test = _parse_bool(data.get('filter_admin_test'), True)

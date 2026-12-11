@@ -1,6 +1,9 @@
 import json
+import shutil
+import tempfile
 
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import Product, ProductCategory, ProjectItem, QuoteEnquiry
@@ -339,3 +342,136 @@ class SrBackendCatalogAndGalleryTests(TestCase):
         self.assertContains(gallery_res, 'productsAdminGrid')
         self.assertContains(gallery_res, 'projectsAdminGrid')
         self.assertNotContains(gallery_res, 'type="url"')
+
+
+class MediaUploadAndServingTests(TestCase):
+    def setUp(self):
+        self.temp_media = tempfile.mkdtemp(prefix='sr_test_media_')
+        self.addCleanup(lambda: shutil.rmtree(self.temp_media, ignore_errors=True))
+
+    def _login_admin(self):
+        ensure_seed_data()
+        res = self.client.post(
+            reverse('admin_login'),
+            data=json.dumps({'email': 'srsteels02@gmail.com', 'password': 'Srsteels@2026'}),
+            content_type='application/json',
+        )
+        self.assertEqual(res.status_code, 200)
+
+    def test_uploaded_images_save_serve_under_debug_false_and_render_on_frontend_and_admin(self):
+        with override_settings(MEDIA_ROOT=self.temp_media):
+            self._login_admin()
+
+            cat_bytes = b'\x89PNG\r\n\x1a\ncategory-image-bytes'
+            prod_bytes = b'RIFF\x00\x00\x00\x00WEBPproduct-avif-or-webp'
+            proj_bytes = b'\xff\xd8\xff\xe0project-jpeg-bytes'
+
+            cat_file = SimpleUploadedFile('cat_cover.png', cat_bytes, content_type='image/png')
+            cat_res = self.client.post(
+                reverse('api_category_save'),
+                {
+                    'name': "Builder's Choice",
+                    'chip_label': 'Custom Upload',
+                    'description': 'Category with uploaded image.',
+                    'is_active': 'true',
+                    'image': cat_file,
+                },
+            )
+            self.assertEqual(cat_res.status_code, 200)
+            cat_data = cat_res.json()['category']
+            self.assertTrue(cat_data['has_uploaded_image'])
+            self.assertTrue(cat_data['image'].startswith('/media/categories/'))
+
+            prod_file = SimpleUploadedFile('prod_photo.avif', prod_bytes, content_type='image/avif')
+            prod_res = self.client.post(
+                reverse('api_product_save'),
+                {
+                    'category_id': cat_data['id'],
+                    'brand': 'SR Steels',
+                    'name': "Engineer's Beam",
+                    'description': 'Product with uploaded AVIF image.',
+                    'is_visible': 'true',
+                    'image': prod_file,
+                },
+            )
+            self.assertEqual(prod_res.status_code, 200)
+            prod_data = prod_res.json()['product']
+            self.assertTrue(prod_data['has_uploaded_image'])
+            self.assertTrue(prod_data['image'].startswith('/media/products/'))
+
+            proj_file = SimpleUploadedFile('site_photo.jpg', proj_bytes, content_type='image/jpeg')
+            proj_res = self.client.post(
+                reverse('api_project_save'),
+                {
+                    'title': "Contractor's Site",
+                    'category': 'Commercial Buildings',
+                    'materials': 'TMT Steel, Cement',
+                    'location': 'Hosur',
+                    'description': 'Project with uploaded photo.',
+                    'image_manifest': json.dumps([{'kind': 'upload', 'caption': 'Site Front'}]),
+                    'uploaded_images': [proj_file],
+                    'is_visible': 'true',
+                },
+            )
+            self.assertEqual(proj_res.status_code, 200)
+            proj_data = proj_res.json()['project']
+            self.assertEqual(len(proj_data['images']), 1)
+            self.assertTrue(proj_data['images'][0].startswith('/media/projects/'))
+
+            # Verify all /media/* URLs are served even with DEBUG=False
+            for url, expected_bytes in [
+                (cat_data['image'], cat_bytes),
+                (prod_data['image'], prod_bytes),
+                (proj_data['images'][0], proj_bytes),
+            ]:
+                media_res = self.client.get(url)
+                self.assertEqual(media_res.status_code, 200, f'Failed to serve {url}')
+                body = b''.join(media_res.streaming_content) if media_res.streaming else media_res.content
+                self.assertEqual(body, expected_bytes)
+
+            # Verify frontend and admin gallery both include the uploaded media URLs
+            home_res = self.client.get(reverse('home'))
+            self.assertEqual(home_res.status_code, 200)
+            self.assertContains(home_res, cat_data['image'])
+            self.assertContains(home_res, prod_data['image'])
+            self.assertContains(home_res, proj_data['images'][0])
+
+            gallery_res = self.client.get(reverse('admin_gallery'))
+            self.assertEqual(gallery_res.status_code, 200)
+            self.assertContains(gallery_res, cat_data['image'])
+            self.assertContains(gallery_res, prod_data['image'])
+            self.assertContains(gallery_res, proj_data['images'][0])
+
+            # Clearing uploaded image reverts cleanly to URL or fallback
+            clear_res = self.client.post(
+                reverse('api_product_save'),
+                {
+                    'db_id': prod_data['db_id'],
+                    'category_id': cat_data['id'],
+                    'brand': 'SR Steels',
+                    'name': "Engineer's Beam",
+                    'description': 'Cleared upload.',
+                    'clear_uploaded_image': 'true',
+                    'image_url': '',
+                    'is_visible': 'true',
+                },
+            )
+            self.assertEqual(clear_res.status_code, 200)
+            self.assertFalse(clear_res.json()['product']['has_uploaded_image'])
+            self.assertEqual(clear_res.json()['product']['image'], '/static/images/core construction/structural-steel.png')
+
+            # Unsupported file extension is rejected cleanly without saving
+            bad_file = SimpleUploadedFile('malware.html', b'<script>alert(1)</script>', content_type='text/html')
+            bad_res = self.client.post(
+                reverse('api_project_save'),
+                {
+                    'title': 'Invalid Upload Project',
+                    'category': 'Bridges',
+                    'description': 'Should fail.',
+                    'image_manifest': json.dumps([{'kind': 'upload', 'caption': 'Bad'}]),
+                    'uploaded_images': [bad_file],
+                    'is_visible': 'true',
+                },
+            )
+            self.assertEqual(bad_res.status_code, 400)
+            self.assertFalse(ProjectItem.objects.filter(title='Invalid Upload Project').exists())

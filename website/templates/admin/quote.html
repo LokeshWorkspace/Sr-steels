@@ -156,6 +156,7 @@
         <button type="button" class="modal-close" data-close-modal="addEnquiryModal">×</button>
       </div>
       <form id="addEnquiryForm" class="modal-form">
+        {% csrf_token %}
         <div class="field-row-2">
           <label class="field-group">
             <span>Full Name *</span>
@@ -229,7 +230,18 @@
     document.addEventListener("DOMContentLoaded", () => {
       function getCsrfToken() {
         const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
-        return match ? decodeURIComponent(match[1]) : "";
+        if (match) return decodeURIComponent(match[1]);
+        const input = document.querySelector("[name=csrfmiddlewaretoken]");
+        return input ? input.value : "";
+      }
+
+      async function parseApiResponse(res) {
+        const raw = await res.text();
+        try {
+          return JSON.parse(raw || "{}");
+        } catch (err) {
+          return { ok: false, error: `Request failed (${res.status}). Please refresh and try again.` };
+        }
       }
 
       let enquiries = JSON.parse(document.getElementById("enquiriesSeed").textContent || "[]");
@@ -327,30 +339,43 @@
       }
 
       window.updateLeadStatus = async (id, newStatus) => {
-        const res = await fetch(`/api/manage/enquiries/${id}/status/`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
-          body: JSON.stringify({ status: newStatus })
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          const idx = enquiries.findIndex((item) => item.id === id);
-          if (idx >= 0) enquiries[idx] = data.enquiry;
-          renderTable();
-          showToast(`${data.enquiry.full_name} marked as ${newStatus}`);
+        try {
+          const res = await fetch(`/api/manage/enquiries/${id}/status/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+            body: JSON.stringify({ status: newStatus })
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            const idx = enquiries.findIndex((item) => item.id === id);
+            if (idx >= 0) enquiries[idx] = data.enquiry;
+            renderTable();
+            showToast(`${data.enquiry.full_name} marked as ${newStatus}`);
+          } else {
+            showToast(data.error || "Unable to update status");
+          }
+        } catch (err) {
+          showToast("Network error while updating status");
         }
       };
 
       window.deleteEnquiry = async (id) => {
         if (!confirm("Delete this quote enquiry?")) return;
-        const res = await fetch(`/api/manage/enquiries/${id}/delete/`, {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() }
-        });
-        if (res.ok) {
-          enquiries = enquiries.filter((item) => item.id !== id);
-          renderTable();
-          showToast("Enquiry deleted");
+        try {
+          const res = await fetch(`/api/manage/enquiries/${id}/delete/`, {
+            method: "POST",
+            headers: { "X-CSRFToken": getCsrfToken() }
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            enquiries = enquiries.filter((item) => item.id !== id);
+            renderTable();
+            showToast("Enquiry deleted");
+          } else {
+            showToast(data.error || "Unable to delete enquiry");
+          }
+        } catch (err) {
+          showToast("Network error while deleting enquiry");
         }
       };
 
@@ -383,18 +408,24 @@
           </div>
         `;
         document.getElementById("saveNotesBtn").addEventListener("click", async () => {
-          const notes = document.getElementById("detailAdminNotes").value.trim();
-          const res = await fetch(`/api/manage/enquiries/${lead.id}/status/`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
-            body: JSON.stringify({ admin_notes: notes })
-          });
-          const data = await res.json();
-          if (res.ok && data.ok) {
-            const idx = enquiries.findIndex((item) => item.id === lead.id);
-            if (idx >= 0) enquiries[idx] = data.enquiry;
-            document.getElementById("viewEnquiryModal").classList.remove("open");
-            showToast("Saved admin notes");
+          try {
+            const notes = document.getElementById("detailAdminNotes").value.trim();
+            const res = await fetch(`/api/manage/enquiries/${lead.id}/status/`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+              body: JSON.stringify({ admin_notes: notes })
+            });
+            const data = await parseApiResponse(res);
+            if (res.ok && data.ok) {
+              const idx = enquiries.findIndex((item) => item.id === lead.id);
+              if (idx >= 0) enquiries[idx] = data.enquiry;
+              document.getElementById("viewEnquiryModal").classList.remove("open");
+              showToast("Saved admin notes");
+            } else {
+              showToast(data.error || "Unable to save notes");
+            }
+          } catch (err) {
+            showToast("Network error while saving notes");
           }
         });
         document.getElementById("viewEnquiryModal").classList.add("open");
@@ -407,31 +438,35 @@
 
       document.getElementById("addEnquiryForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const payload = {
-          full_name: document.getElementById("leadName").value.trim(),
-          company_name: document.getElementById("leadCompany").value.trim(),
-          mobile_number: document.getElementById("leadMobile").value.trim(),
-          email_address: document.getElementById("leadEmail").value.trim(),
-          project_type: document.getElementById("leadProjectType").value,
-          product_interested: document.getElementById("leadProduct").value,
-          quantity_req: document.getElementById("leadQuantity").value.trim(),
-          message: document.getElementById("leadMessage").value.trim(),
-          source: "Admin Manual Entry"
-        };
-        const res = await fetch("{% url 'api_enquiry_submit' %}", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          showToast(data.error || "Unable to save enquiry");
-          return;
+        try {
+          const payload = {
+            full_name: document.getElementById("leadName").value.trim(),
+            company_name: document.getElementById("leadCompany").value.trim(),
+            mobile_number: document.getElementById("leadMobile").value.trim(),
+            email_address: document.getElementById("leadEmail").value.trim(),
+            project_type: document.getElementById("leadProjectType").value,
+            product_interested: document.getElementById("leadProduct").value,
+            quantity_req: document.getElementById("leadQuantity").value.trim(),
+            message: document.getElementById("leadMessage").value.trim(),
+            source: "Admin Manual Entry"
+          };
+          const res = await fetch("{% url 'api_enquiry_submit' %}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+            body: JSON.stringify(payload)
+          });
+          const data = await parseApiResponse(res);
+          if (!res.ok || !data.ok) {
+            showToast(data.error || "Unable to save enquiry");
+            return;
+          }
+          enquiries.unshift(data.enquiry);
+          renderTable();
+          document.getElementById("addEnquiryModal").classList.remove("open");
+          showToast(`Logged enquiry from ${data.enquiry.full_name}`);
+        } catch (err) {
+          showToast("Network error while saving enquiry");
         }
-        enquiries.unshift(data.enquiry);
-        renderTable();
-        document.getElementById("addEnquiryModal").classList.remove("open");
-        showToast(`Logged enquiry from ${data.enquiry.full_name}`);
       });
 
       document.querySelectorAll("[data-close-modal]").forEach((btn) => {

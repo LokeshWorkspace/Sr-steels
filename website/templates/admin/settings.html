@@ -116,6 +116,7 @@
           </div>
 
           <form class="settings-form" id="siteSettingsForm">
+            {% csrf_token %}
             <div class="settings-form-grid">
               <label>
                 <span>Company Name</span>
@@ -276,7 +277,18 @@
     document.addEventListener("DOMContentLoaded", () => {
       function getCsrfToken() {
         const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
-        return match ? decodeURIComponent(match[1]) : "";
+        if (match) return decodeURIComponent(match[1]);
+        const input = document.querySelector("[name=csrfmiddlewaretoken]");
+        return input ? input.value : "";
+      }
+
+      async function parseApiResponse(res) {
+        const raw = await res.text();
+        try {
+          return JSON.parse(raw || "{}");
+        } catch (err) {
+          return { ok: false, error: `Request failed (${res.status}). Please refresh and try again.` };
+        }
       }
 
       const siteCfg = JSON.parse(document.getElementById("settingsSeed").textContent || "{}");
@@ -298,29 +310,34 @@
 
       document.getElementById("siteSettingsForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const payload = {
-          company_name: document.getElementById("setCompanyName").value.trim(),
-          proprietor_name: document.getElementById("setProprietor").value.trim(),
-          primary_phone: document.getElementById("setPhone").value.trim(),
-          whatsapp_number: document.getElementById("setWhatsapp").value.trim(),
-          email: document.getElementById("setEmail").value.trim(),
-          city_state: document.getElementById("setCityState").value.trim(),
-          address: document.getElementById("setAddress").value.trim(),
-          whatsapp_greeting: document.getElementById("setWaGreeting").value.trim(),
-          domain_name: document.getElementById("setDomain").value.trim(),
-          admin_subdomain: document.getElementById("setAdminSubdomain").value.trim(),
-          filter_admin_test: document.getElementById("setFilterAdmin").checked
-        };
-        const res = await fetch("{% url 'api_settings_save' %}", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
-          body: JSON.stringify(payload)
-        });
-        if (res.ok) {
-          prependLog("Updated SR Steels business & contact settings", "Settings");
-          showToast("SR Steels settings saved!");
-        } else {
-          showToast("Failed to save settings");
+        try {
+          const payload = {
+            company_name: document.getElementById("setCompanyName").value.trim(),
+            proprietor_name: document.getElementById("setProprietor").value.trim(),
+            primary_phone: document.getElementById("setPhone").value.trim(),
+            whatsapp_number: document.getElementById("setWhatsapp").value.trim(),
+            email: document.getElementById("setEmail").value.trim(),
+            city_state: document.getElementById("setCityState").value.trim(),
+            address: document.getElementById("setAddress").value.trim(),
+            whatsapp_greeting: document.getElementById("setWaGreeting").value.trim(),
+            domain_name: document.getElementById("setDomain").value.trim(),
+            admin_subdomain: document.getElementById("setAdminSubdomain").value.trim(),
+            filter_admin_test: document.getElementById("setFilterAdmin").checked
+          };
+          const res = await fetch("{% url 'api_settings_save' %}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+            body: JSON.stringify(payload)
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            prependLog("Updated SR Steels business & contact settings", "Settings");
+            showToast("SR Steels settings saved!");
+          } else {
+            showToast(data.error || "Failed to save settings");
+          }
+        } catch (err) {
+          showToast("Network error while saving settings");
         }
       });
 
@@ -343,41 +360,49 @@
       }
 
       window.revokeAccount = async (id) => {
-        const res = await fetch(`/api/manage/staff/${id}/remove/`, {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() }
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          accounts = accounts.filter((a) => a.id !== id);
-          renderAccounts();
-          prependLog("Revoked staff admin account", "Security");
-          showToast("Removed staff admin account");
-        } else {
-          showToast(data.error || "Cannot remove account");
+        try {
+          const res = await fetch(`/api/manage/staff/${id}/remove/`, {
+            method: "POST",
+            headers: { "X-CSRFToken": getCsrfToken() }
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            accounts = accounts.filter((a) => a.id !== id);
+            renderAccounts();
+            prependLog("Revoked staff admin account", "Security");
+            showToast("Removed staff admin account");
+          } else {
+            showToast(data.error || "Cannot remove account");
+          }
+        } catch (err) {
+          showToast("Network error while removing account");
         }
       };
 
       document.getElementById("authorizeForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
-        const name = document.getElementById("adminNameInput").value.trim();
-        const password = document.getElementById("adminPassInput").value;
-        const res = await fetch("{% url 'api_staff_add' %}", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
-          body: JSON.stringify({ email, name, password })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          showToast(data.error || "Could not add admin user");
-          return;
+        try {
+          const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+          const name = document.getElementById("adminNameInput").value.trim();
+          const password = document.getElementById("adminPassInput").value;
+          const res = await fetch("{% url 'api_staff_add' %}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+            body: JSON.stringify({ email, name, password })
+          });
+          const data = await parseApiResponse(res);
+          if (!res.ok || !data.ok) {
+            showToast(data.error || "Could not add admin user");
+            return;
+          }
+          accounts.push(data.account);
+          renderAccounts();
+          e.target.reset();
+          prependLog(`Authorized ${email} (${name})`, "Security");
+          showToast(`Added admin account ${email}`);
+        } catch (err) {
+          showToast("Network error while adding admin user");
         }
-        accounts.push(data.account);
-        renderAccounts();
-        e.target.reset();
-        prependLog(`Authorized ${email} (${name})`, "Security");
-        showToast(`Added admin account ${email}`);
       });
 
       const diagLog = document.getElementById("diagLog");
@@ -398,28 +423,40 @@
       });
 
       document.getElementById("syncDefaultsBtn").addEventListener("click", async () => {
-        const res = await fetch("{% url 'api_seed_defaults' %}", {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() }
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          document.getElementById("lastSyncTag").textContent = `${data.counts.products} Products · ${data.counts.projects} Projects`;
-          prependLog("Verified & restored default SR Steels catalog & projects", "Sync");
-          showToast("Default SR Steels items verified");
+        try {
+          const res = await fetch("{% url 'api_seed_defaults' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": getCsrfToken() }
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            document.getElementById("lastSyncTag").textContent = `${data.counts.products} Products · ${data.counts.projects} Projects`;
+            prependLog("Verified & restored default SR Steels catalog & projects", "Sync");
+            showToast("Default SR Steels items verified");
+          } else {
+            showToast(data.error || "Unable to verify defaults");
+          }
+        } catch (err) {
+          showToast("Network error while verifying defaults");
         }
       });
 
       document.getElementById("recordEventBtn").addEventListener("click", async () => {
-        const res = await fetch("{% url 'api_track_event' %}", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
-          body: JSON.stringify({ event_type: "admin_test", detail: "SR Steels Admin Telemetry Check", device: "desktop", source: "admin_settings" })
-        });
-        if (res.ok) {
-          document.getElementById("lastEventTag").textContent = "Recorded ✓";
-          prependLog("Recorded SR Steels diagnostic event", "Telemetry");
-          showToast("Recorded diagnostic event");
+        try {
+          const res = await fetch("{% url 'api_track_event' %}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+            body: JSON.stringify({ event_type: "admin_test", detail: "SR Steels Admin Telemetry Check", device: "desktop", source: "admin_settings" })
+          });
+          if (res.ok) {
+            document.getElementById("lastEventTag").textContent = "Recorded ✓";
+            prependLog("Recorded SR Steels diagnostic event", "Telemetry");
+            showToast("Recorded diagnostic event");
+          } else {
+            showToast("Failed to record diagnostic event");
+          }
+        } catch (err) {
+          showToast("Network error while recording event");
         }
       });
 

@@ -263,6 +263,7 @@
       </div>
 
       <form id="categoryForm" class="modal-form">
+        {% csrf_token %}
         <input type="hidden" id="catIdInput" />
 
         <div class="field-row-2">
@@ -309,7 +310,11 @@
             </label>
             <label class="field-group">
               <span>Or Upload Cover Image</span>
-              <input type="file" id="catImageFileInput" accept="image/*" />
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input type="file" id="catImageFileInput" accept="image/*" style="flex:1;min-width:160px;" />
+                <button type="button" class="action-btn danger" id="catClearImgBtn" style="display:none;">Remove Upload</button>
+              </div>
+              <small id="catImageFileStatus" style="font-size:0.74rem;color:#6B6D72;"></small>
             </label>
           </div>
         </div>
@@ -374,7 +379,11 @@
             </label>
             <label class="field-group">
               <span>Or Upload Local Image File</span>
-              <input type="file" id="prodImageFileInput" accept="image/*" />
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input type="file" id="prodImageFileInput" accept="image/*" style="flex:1;min-width:160px;" />
+                <button type="button" class="action-btn danger" id="prodClearImgBtn" style="display:none;">Remove Upload</button>
+              </div>
+              <small id="prodImageFileStatus" style="font-size:0.74rem;color:#6B6D72;"></small>
             </label>
           </div>
         </div>
@@ -526,7 +535,23 @@
     document.addEventListener("DOMContentLoaded", () => {
       function getCsrfToken() {
         const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
-        return match ? decodeURIComponent(match[1]) : "";
+        if (match) return decodeURIComponent(match[1]);
+        const input = document.querySelector("[name=csrfmiddlewaretoken]");
+        return input ? input.value : "";
+      }
+
+      async function parseApiResponse(res) {
+        const raw = await res.text();
+        try {
+          return JSON.parse(raw || "{}");
+        } catch (err) {
+          return {
+            ok: false,
+            error: res.status === 413
+              ? "Image file is too large for the server."
+              : `Request failed (${res.status}). Please refresh and try again.`
+          };
+        }
       }
 
       let categories = JSON.parse(document.getElementById("categoriesSeed").textContent || "[]");
@@ -619,7 +644,7 @@
                   <img class="cat-thumb" src="${escapeHtml(c.image)}" alt="${escapeHtml(c.name)}" onerror="this.src='/static/images/logo.jpeg'" />
                   <div class="cat-info">
                     <div class="cat-info-row">
-                      <button type="button" class="cat-name-btn" title="Filter products by ${escapeHtml(c.name)}" onclick="selectProductCategory('${escapeHtml(c.name).replace(/'/g, "\\'")}')">${escapeHtml(c.name)}</button>
+                      <button type="button" class="cat-name-btn" title="Filter products by ${escapeHtml(c.name)}" onclick="selectProductCategoryById(${c.id})">${escapeHtml(c.name)}</button>
                       <span class="cat-status-dot ${c.is_active ? "active" : "inactive"}">${c.is_active ? "Active" : "Hidden"}</span>
                     </div>
                     <div class="cat-meta-line">${count} product(s)${c.chip_label ? " · " + escapeHtml(c.chip_label) : ""}</div>
@@ -630,7 +655,7 @@
                   <button type="button" class="action-btn icon-only" title="Move Right" ${isLast ? "disabled" : ""} onclick="moveCategory(${c.id}, 1)">→</button>
                   <button type="button" class="action-btn" onclick="openEditCategoryModal(${c.id})">Edit</button>
                   <button type="button" class="action-btn" onclick="toggleCategory(${c.id})">${c.is_active ? "Hide" : "Show"}</button>
-                  <button type="button" class="action-btn danger" title="Delete Category" onclick="deleteCategory(${c.id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}', ${count})">×</button>
+                  <button type="button" class="action-btn danger" title="Delete Category" onclick="deleteCategory(${c.id})">×</button>
                 </div>
               </article>
             `;
@@ -649,6 +674,11 @@
         renderCategoryControls();
         populateBrandDropdown();
         renderProductsGrid();
+      };
+
+      window.selectProductCategoryById = (catId) => {
+        const cat = categories.find((c) => c.id === catId);
+        if (cat) window.selectProductCategory(cat.name);
       };
 
       function renderCategoryControls() {
@@ -774,7 +804,7 @@
                     <button type="button" class="action-btn icon-only" title="Move Up" ${isFirst ? "disabled" : ""} onclick="moveProduct(${p.db_id}, -1)">↑</button>
                     <button type="button" class="action-btn icon-only" title="Move Down" ${isLast ? "disabled" : ""} onclick="moveProduct(${p.db_id}, 1)">↓</button>
                     <span class="order-pill">Order #${actualIdx + 1}</span>
-                    <button type="button" class="action-btn danger" onclick="deleteProduct(${p.db_id}, '${escapeHtml(p.name).replace(/'/g, "\\'")}')">Remove</button>
+                    <button type="button" class="action-btn danger" onclick="deleteProduct(${p.db_id})">Remove</button>
                   </div>
                 </div>
               </article>
@@ -877,7 +907,7 @@
                     <button type="button" class="action-btn icon-only" title="Move Up" ${isFirst ? "disabled" : ""} onclick="moveProject(${pr.db_id}, -1)">↑</button>
                     <button type="button" class="action-btn icon-only" title="Move Down" ${isLast ? "disabled" : ""} onclick="moveProject(${pr.db_id}, 1)">↓</button>
                     <span class="order-pill">Order #${actualIdx + 1}</span>
-                    <button type="button" class="action-btn danger" onclick="deleteProject(${pr.db_id}, '${escapeHtml(pr.title).replace(/'/g, "\\'")}')">Remove</button>
+                    <button type="button" class="action-btn danger" onclick="deleteProject(${pr.db_id})">Remove</button>
                   </div>
                 </div>
               </article>
@@ -914,6 +944,21 @@
       // ------------------------------------------------------------------
       // CATEGORY ADD / EDIT / TOGGLE / MOVE / DELETE
       // ------------------------------------------------------------------
+      function updateCatImageControls(hasUploaded, fileName = "") {
+        const clearBtn = document.getElementById("catClearImgBtn");
+        const statusEl = document.getElementById("catImageFileStatus");
+        if (catUploadedFile) {
+          clearBtn.style.display = "inline-flex";
+          statusEl.textContent = `Ready to upload: ${fileName || catUploadedFile.name}`;
+        } else if (hasUploaded && !catClearUploaded) {
+          clearBtn.style.display = "inline-flex";
+          statusEl.textContent = "Using uploaded image file";
+        } else {
+          clearBtn.style.display = "none";
+          statusEl.textContent = "";
+        }
+      }
+
       function openAddCategoryModal(fromProductModal = false) {
         inlineCategoryReturn = Boolean(fromProductModal);
         document.getElementById("categoryForm").reset();
@@ -922,6 +967,8 @@
         document.getElementById("catIdInput").value = "";
         document.getElementById("catActiveInput").checked = true;
         document.getElementById("catImgPreview").src = "/static/images/core construction/cement.png";
+        document.getElementById("catImageFileInput").value = "";
+        updateCatImageControls(false);
         document.getElementById("categoryModalTitle").textContent = "ADD PRODUCT CATALOG CATEGORY";
         openModal("categoryModal");
       }
@@ -942,116 +989,164 @@
         document.getElementById("catImgPreview").src = c.image;
         document.getElementById("catActiveInput").checked = !!c.is_active;
         document.getElementById("catImageFileInput").value = "";
+        updateCatImageControls(!!c.has_uploaded_image);
         document.getElementById("categoryModalTitle").textContent = `EDIT CATEGORY · ${c.name.toUpperCase()}`;
         openModal("categoryModal");
       };
 
       document.getElementById("catImageUrlInput").addEventListener("input", (e) => {
         const val = e.target.value.trim();
-        catUploadedFile = null;
-        catClearUploaded = true;
-        if (val) document.getElementById("catImgPreview").src = val;
+        if (val) {
+          catUploadedFile = null;
+          document.getElementById("catImageFileInput").value = "";
+          catClearUploaded = true;
+          document.getElementById("catImgPreview").src = val;
+          updateCatImageControls(false);
+        } else if (!catUploadedFile) {
+          catClearUploaded = true;
+          updateCatImageControls(false);
+        }
       });
       document.getElementById("catImageFileInput").addEventListener("change", (e) => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
         catUploadedFile = f;
         catClearUploaded = false;
-        const reader = new FileReader();
-        reader.onload = () => { document.getElementById("catImgPreview").src = String(reader.result || ""); };
-        reader.readAsDataURL(f);
+        document.getElementById("catImgPreview").src = URL.createObjectURL(f);
+        updateCatImageControls(true, f.name);
+      });
+      document.getElementById("catClearImgBtn").addEventListener("click", () => {
+        catUploadedFile = null;
+        catClearUploaded = true;
+        document.getElementById("catImageFileInput").value = "";
+        const urlVal = document.getElementById("catImageUrlInput").value.trim();
+        document.getElementById("catImgPreview").src = urlVal || "/static/images/core construction/cement.png";
+        updateCatImageControls(false);
       });
 
       document.getElementById("categoryForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const fd = new FormData();
-        const idVal = document.getElementById("catIdInput").value;
-        if (idVal) fd.append("id", idVal);
-        fd.append("name", document.getElementById("catNameInput").value.trim());
-        fd.append("chip_label", document.getElementById("catChipInput").value.trim());
-        fd.append("meta_tags", document.getElementById("catTagsInput").value.trim());
-        fd.append("icon_class", document.getElementById("catIconInput").value);
-        fd.append("description", document.getElementById("catDescInput").value.trim());
-        fd.append("image_url", document.getElementById("catImageUrlInput").value.trim());
-        fd.append("is_active", document.getElementById("catActiveInput").checked ? "true" : "false");
-        if (catClearUploaded) fd.append("clear_uploaded_image", "true");
-        if (catUploadedFile) fd.append("image", catUploadedFile);
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const origLabel = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Saving...";
+        try {
+          const fd = new FormData();
+          const idVal = document.getElementById("catIdInput").value;
+          if (idVal) fd.append("id", idVal);
+          fd.append("name", document.getElementById("catNameInput").value.trim());
+          fd.append("chip_label", document.getElementById("catChipInput").value.trim());
+          fd.append("meta_tags", document.getElementById("catTagsInput").value.trim());
+          fd.append("icon_class", document.getElementById("catIconInput").value);
+          fd.append("description", document.getElementById("catDescInput").value.trim());
+          fd.append("image_url", document.getElementById("catImageUrlInput").value.trim());
+          fd.append("is_active", document.getElementById("catActiveInput").checked ? "true" : "false");
+          if (catClearUploaded) fd.append("clear_uploaded_image", "true");
+          if (catUploadedFile) fd.append("image", catUploadedFile);
 
-        const res = await fetch("{% url 'api_category_save' %}", {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() },
-          body: fd
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          showToast(data.error || "Could not save category");
-          return;
+          const res = await fetch("{% url 'api_category_save' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": getCsrfToken() },
+            body: fd
+          });
+          const data = await parseApiResponse(res);
+          if (!res.ok || !data.ok) {
+            showToast(data.error || "Could not save category");
+            return;
+          }
+          const saved = data.category;
+          const idx = categories.findIndex((c) => c.id === saved.id);
+          if (idx >= 0) {
+            const oldName = categories[idx].name;
+            categories[idx] = saved;
+            products.forEach((p) => { if (p.category_id === saved.id) p.category = saved.name; });
+            if (activeProdCat === oldName) activeProdCat = saved.name;
+          } else {
+            categories.push(saved);
+          }
+          renderCategoryControls();
+          if (inlineCategoryReturn) {
+            document.getElementById("prodCategoryInput").value = saved.id;
+            inlineCategoryReturn = false;
+          }
+          renderProductsGrid();
+          closeModal("categoryModal");
+          showToast(`Saved category "${saved.name}"`);
+        } catch (err) {
+          showToast("Network error while saving category");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origLabel;
         }
-        const saved = data.category;
-        const idx = categories.findIndex((c) => c.id === saved.id);
-        if (idx >= 0) {
-          const oldName = categories[idx].name;
-          categories[idx] = saved;
-          products.forEach((p) => { if (p.category_id === saved.id) p.category = saved.name; });
-          if (activeProdCat === oldName) activeProdCat = saved.name;
-        } else {
-          categories.push(saved);
-        }
-        renderCategoryControls();
-        if (inlineCategoryReturn) {
-          document.getElementById("prodCategoryInput").value = saved.id;
-          inlineCategoryReturn = false;
-        }
-        renderProductsGrid();
-        closeModal("categoryModal");
-        showToast(`Saved category "${saved.name}"`);
       });
 
       window.toggleCategory = async (id) => {
-        const res = await fetch(`/api/manage/categories/${id}/toggle/`, {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() }
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          const idx = categories.findIndex((c) => c.id === id);
-          if (idx >= 0) categories[idx] = data.category;
-          renderCategoryControls();
-          showToast(`Category "${data.category.name}" is now ${data.category.is_active ? "Active" : "Hidden"}`);
+        try {
+          const res = await fetch(`/api/manage/categories/${id}/toggle/`, {
+            method: "POST",
+            headers: { "X-CSRFToken": getCsrfToken() }
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            const idx = categories.findIndex((c) => c.id === id);
+            if (idx >= 0) categories[idx] = data.category;
+            renderCategoryControls();
+            showToast(`Category "${data.category.name}" is now ${data.category.is_active ? "Active" : "Hidden"}`);
+          } else {
+            showToast(data.error || "Unable to update category visibility");
+          }
+        } catch (err) {
+          showToast("Network error while updating category");
         }
       };
 
       window.moveCategory = async (id, direction) => {
-        const res = await fetch(`/api/manage/categories/${id}/move/`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
-          body: JSON.stringify({ direction })
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          categories = data.categories;
-          renderCategoryControls();
-          showToast("Updated category order");
+        try {
+          const res = await fetch(`/api/manage/categories/${id}/move/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+            body: JSON.stringify({ direction })
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            categories = data.categories;
+            renderCategoryControls();
+            showToast("Updated category order");
+          } else {
+            showToast(data.error || "Unable to move category");
+          }
+        } catch (err) {
+          showToast("Network error while reordering categories");
         }
       };
 
-      window.deleteCategory = async (id, name, productCount) => {
+      window.deleteCategory = async (id) => {
+        const cat = categories.find((c) => c.id === id);
+        const name = cat ? cat.name : "Category";
+        const productCount = products.filter((p) => p.category_id === id).length;
         const msg = productCount > 0
           ? `Delete category "${name}" and its ${productCount} product(s)?`
           : `Delete category "${name}"?`;
         if (!confirm(msg)) return;
-        const res = await fetch(`/api/manage/categories/${id}/delete/`, {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() }
-        });
-        if (res.ok) {
-          categories = categories.filter((c) => c.id !== id);
-          products = products.filter((p) => p.category_id !== id);
-          if (activeProdCat === name) activeProdCat = "All";
-          renderCategoryControls();
-          populateBrandDropdown();
-          renderProductsGrid();
-          showToast(`Deleted category "${name}"`);
+        try {
+          const res = await fetch(`/api/manage/categories/${id}/delete/`, {
+            method: "POST",
+            headers: { "X-CSRFToken": getCsrfToken() }
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            categories = categories.filter((c) => c.id !== id);
+            products = products.filter((p) => p.category_id !== id);
+            if (activeProdCat === name) activeProdCat = "All";
+            renderCategoryControls();
+            populateBrandDropdown();
+            renderProductsGrid();
+            showToast(`Deleted category "${name}"`);
+          } else {
+            showToast(data.error || "Unable to delete category");
+          }
+        } catch (err) {
+          showToast("Network error while deleting category");
         }
       };
 
@@ -1071,13 +1166,35 @@
       }
       document.getElementById("addSpecRowBtn").addEventListener("click", () => addSpecRow("", ""));
 
+      function updateProdImageControls(hasUploaded, fileName = "") {
+        const clearBtn = document.getElementById("prodClearImgBtn");
+        const statusEl = document.getElementById("prodImageFileStatus");
+        if (prodUploadedFile) {
+          clearBtn.style.display = "inline-flex";
+          statusEl.textContent = `Ready to upload: ${fileName || prodUploadedFile.name}`;
+        } else if (hasUploaded && !prodClearUploaded) {
+          clearBtn.style.display = "inline-flex";
+          statusEl.textContent = "Using uploaded image file";
+        } else {
+          clearBtn.style.display = "none";
+          statusEl.textContent = "";
+        }
+      }
+
       window.openAddProductModal = () => {
+        if (!categories.length) {
+          showToast("Please add a product category first");
+          openAddCategoryModal(true);
+          return;
+        }
         document.getElementById("productForm").reset();
         prodUploadedFile = null;
         prodClearUploaded = false;
         document.getElementById("prodDbIdInput").value = "";
         document.getElementById("prodVisibleInput").checked = true;
         document.getElementById("prodImgPreview").src = "/static/images/core construction/structural-steel.png";
+        document.getElementById("prodImageFileInput").value = "";
+        updateProdImageControls(false);
         document.getElementById("prodSpecsBuilder").innerHTML = "";
         addSpecRow("Dimensions", "Contact us for specifications");
         addSpecRow("Material Grade", "Contact us for specifications");
@@ -1102,6 +1219,7 @@
         document.getElementById("prodImageUrlInput").value = p.image_url || "";
         document.getElementById("prodImgPreview").src = p.image;
         document.getElementById("prodImageFileInput").value = "";
+        updateProdImageControls(!!p.has_uploaded_image);
         document.getElementById("prodDescInput").value = p.description || "";
         document.getElementById("prodVariantsInput").value = (p.variants || []).join(", ");
         document.getElementById("prodApplicationsInput").value = p.applications || "";
@@ -1158,107 +1276,153 @@
 
       document.getElementById("prodImageUrlInput").addEventListener("input", (e) => {
         const val = e.target.value.trim();
-        prodUploadedFile = null;
-        prodClearUploaded = true;
-        if (val) document.getElementById("prodImgPreview").src = val;
+        if (val) {
+          prodUploadedFile = null;
+          document.getElementById("prodImageFileInput").value = "";
+          prodClearUploaded = true;
+          document.getElementById("prodImgPreview").src = val;
+          updateProdImageControls(false);
+        } else if (!prodUploadedFile) {
+          prodClearUploaded = true;
+          updateProdImageControls(false);
+        }
       });
       document.getElementById("prodImageFileInput").addEventListener("change", (e) => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
         prodUploadedFile = f;
         prodClearUploaded = false;
-        const reader = new FileReader();
-        reader.onload = () => { document.getElementById("prodImgPreview").src = String(reader.result || ""); };
-        reader.readAsDataURL(f);
+        document.getElementById("prodImgPreview").src = URL.createObjectURL(f);
+        updateProdImageControls(true, f.name);
+      });
+      document.getElementById("prodClearImgBtn").addEventListener("click", () => {
+        prodUploadedFile = null;
+        prodClearUploaded = true;
+        document.getElementById("prodImageFileInput").value = "";
+        const urlVal = document.getElementById("prodImageUrlInput").value.trim();
+        document.getElementById("prodImgPreview").src = urlVal || "/static/images/core construction/structural-steel.png";
+        updateProdImageControls(false);
       });
 
       document.getElementById("productForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const fd = new FormData();
-        const dbId = document.getElementById("prodDbIdInput").value;
-        if (dbId) fd.append("db_id", dbId);
-        fd.append("name", document.getElementById("prodNameInput").value.trim());
-        fd.append("brand", document.getElementById("prodBrandInput").value.trim());
-        fd.append("category_id", document.getElementById("prodCategoryInput").value);
-        fd.append("sub_category", document.getElementById("prodSubCategoryInput").value.trim());
-        fd.append("description", document.getElementById("prodDescInput").value.trim());
-        fd.append("variants", document.getElementById("prodVariantsInput").value.trim());
-        fd.append("applications", document.getElementById("prodApplicationsInput").value.trim());
-        fd.append("image_url", document.getElementById("prodImageUrlInput").value.trim());
-        fd.append("is_visible", document.getElementById("prodVisibleInput").checked ? "true" : "false");
-        if (prodClearUploaded) fd.append("clear_uploaded_image", "true");
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const origLabel = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Saving...";
+        try {
+          const fd = new FormData();
+          const dbId = document.getElementById("prodDbIdInput").value;
+          if (dbId) fd.append("db_id", dbId);
+          fd.append("name", document.getElementById("prodNameInput").value.trim());
+          fd.append("brand", document.getElementById("prodBrandInput").value.trim());
+          fd.append("category_id", document.getElementById("prodCategoryInput").value);
+          fd.append("sub_category", document.getElementById("prodSubCategoryInput").value.trim());
+          fd.append("description", document.getElementById("prodDescInput").value.trim());
+          fd.append("variants", document.getElementById("prodVariantsInput").value.trim());
+          fd.append("applications", document.getElementById("prodApplicationsInput").value.trim());
+          fd.append("image_url", document.getElementById("prodImageUrlInput").value.trim());
+          fd.append("is_visible", document.getElementById("prodVisibleInput").checked ? "true" : "false");
+          if (prodClearUploaded) fd.append("clear_uploaded_image", "true");
 
-        const specsObj = {};
-        document.querySelectorAll("#prodSpecsBuilder .spec-row-edit").forEach((row) => {
-          const k = row.querySelector(".spec-key").value.trim();
-          const v = row.querySelector(".spec-val").value.trim();
-          if (k) specsObj[k] = v || "Contact us for specifications";
-        });
-        fd.append("specs", JSON.stringify(specsObj));
-        if (prodUploadedFile) fd.append("image", prodUploadedFile);
+          const specsObj = {};
+          document.querySelectorAll("#prodSpecsBuilder .spec-row-edit").forEach((row) => {
+            const k = row.querySelector(".spec-key").value.trim();
+            const v = row.querySelector(".spec-val").value.trim();
+            if (k) specsObj[k] = v || "Contact us for specifications";
+          });
+          fd.append("specs", JSON.stringify(specsObj));
+          if (prodUploadedFile) fd.append("image", prodUploadedFile);
 
-        const res = await fetch("{% url 'api_product_save' %}", {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() },
-          body: fd
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          showToast(data.error || "Could not save product");
-          return;
+          const res = await fetch("{% url 'api_product_save' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": getCsrfToken() },
+            body: fd
+          });
+          const data = await parseApiResponse(res);
+          if (!res.ok || !data.ok) {
+            showToast(data.error || "Could not save product");
+            return;
+          }
+          const saved = data.product;
+          const idx = products.findIndex((p) => p.db_id === saved.db_id);
+          if (idx >= 0) products[idx] = saved;
+          else products.push(saved);
+
+          renderCategoryControls();
+          populateBrandDropdown();
+          renderProductsGrid();
+          closeModal("productModal");
+          showToast(`Saved product "${saved.name}"`);
+        } catch (err) {
+          showToast("Network error while saving product");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origLabel;
         }
-        const saved = data.product;
-        const idx = products.findIndex((p) => p.db_id === saved.db_id);
-        if (idx >= 0) products[idx] = saved;
-        else products.push(saved);
-
-        renderCategoryControls();
-        populateBrandDropdown();
-        renderProductsGrid();
-        closeModal("productModal");
-        showToast(`Saved product "${saved.name}"`);
       });
 
       window.toggleProduct = async (dbId) => {
-        const res = await fetch(`/api/manage/products/${dbId}/toggle/`, {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() }
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          const idx = products.findIndex((p) => p.db_id === dbId);
-          if (idx >= 0) products[idx] = data.product;
-          renderProductsGrid();
-          showToast(`"${data.product.name}" is now ${data.product.is_visible ? "Visible" : "Hidden"}`);
+        try {
+          const res = await fetch(`/api/manage/products/${dbId}/toggle/`, {
+            method: "POST",
+            headers: { "X-CSRFToken": getCsrfToken() }
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            const idx = products.findIndex((p) => p.db_id === dbId);
+            if (idx >= 0) products[idx] = data.product;
+            renderProductsGrid();
+            showToast(`"${data.product.name}" is now ${data.product.is_visible ? "Visible" : "Hidden"}`);
+          } else {
+            showToast(data.error || "Unable to toggle product visibility");
+          }
+        } catch (err) {
+          showToast("Network error while updating product");
         }
       };
 
       window.moveProduct = async (dbId, direction) => {
-        const res = await fetch(`/api/manage/products/${dbId}/move/`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
-          body: JSON.stringify({ direction })
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          products = data.products;
-          renderProductsGrid();
-          showToast("Updated product order");
+        try {
+          const res = await fetch(`/api/manage/products/${dbId}/move/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+            body: JSON.stringify({ direction })
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            products = data.products;
+            renderProductsGrid();
+            showToast("Updated product order");
+          } else {
+            showToast(data.error || "Unable to move product");
+          }
+        } catch (err) {
+          showToast("Network error while reordering products");
         }
       };
 
-      window.deleteProduct = async (dbId, name) => {
+      window.deleteProduct = async (dbId) => {
+        const prod = products.find((p) => p.db_id === dbId);
+        const name = prod ? prod.name : "Product";
         if (!confirm(`Remove "${name}" from Product Catalog?`)) return;
-        const res = await fetch(`/api/manage/products/${dbId}/delete/`, {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() }
-        });
-        if (res.ok) {
-          products = products.filter((p) => p.db_id !== dbId);
-          renderCategoryControls();
-          populateBrandDropdown();
-          renderProductsGrid();
-          showToast(`Removed "${name}"`);
+        try {
+          const res = await fetch(`/api/manage/products/${dbId}/delete/`, {
+            method: "POST",
+            headers: { "X-CSRFToken": getCsrfToken() }
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            products = products.filter((p) => p.db_id !== dbId);
+            renderCategoryControls();
+            populateBrandDropdown();
+            renderProductsGrid();
+            showToast(`Removed "${name}"`);
+          } else {
+            showToast(data.error || "Unable to delete product");
+          }
+        } catch (err) {
+          showToast("Network error while removing product");
         }
       };
 
@@ -1317,13 +1481,10 @@
       document.getElementById("projUploadImgInput").addEventListener("change", (e) => {
         const files = Array.from(e.target.files || []);
         files.forEach((f) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            projDraftImages.push({ kind: "upload", file: f, previewUrl: String(reader.result || ""), caption: "" });
-            renderProjDraftImages();
-          };
-          reader.readAsDataURL(f);
+          const previewUrl = URL.createObjectURL(f);
+          projDraftImages.push({ kind: "upload", file: f, previewUrl, caption: "" });
         });
+        renderProjDraftImages();
         e.target.value = "";
       });
 
@@ -1416,89 +1577,128 @@
 
       document.getElementById("projectForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const fd = new FormData();
-        const dbId = document.getElementById("projDbIdInput").value;
-        if (dbId) fd.append("db_id", dbId);
-        fd.append("title", document.getElementById("projTitleInput").value.trim());
-        fd.append("category", document.getElementById("projCategoryInput").value.trim());
-        fd.append("materials", document.getElementById("projMaterialsInput").value.trim());
-        fd.append("location", document.getElementById("projLocationInput").value.trim());
-        fd.append("description", document.getElementById("projDescInput").value.trim());
-        fd.append("is_visible", document.getElementById("projVisibleInput").checked ? "true" : "false");
-
-        const manifest = [];
-        projDraftImages.forEach((item) => {
-          if (item.kind === "existing") {
-            manifest.push({ kind: "existing", id: item.id, caption: item.caption || "" });
-          } else if (item.kind === "url") {
-            manifest.push({ kind: "url", url: item.url, caption: item.caption || "" });
-          } else if (item.kind === "upload" && item.file) {
-            manifest.push({ kind: "upload", caption: item.caption || "" });
-            fd.append("uploaded_images", item.file);
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const origLabel = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Saving...";
+        try {
+          const pendingUrlInput = document.getElementById("projNewImgUrl");
+          const pendingUrl = pendingUrlInput.value.trim();
+          if (pendingUrl) {
+            projDraftImages.push({ kind: "url", url: pendingUrl, previewUrl: pendingUrl, caption: "" });
+            pendingUrlInput.value = "";
           }
-        });
-        fd.append("image_manifest", JSON.stringify(manifest));
 
-        const res = await fetch("{% url 'api_project_save' %}", {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() },
-          body: fd
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          showToast(data.error || "Could not save project");
-          return;
+          const fd = new FormData();
+          const dbId = document.getElementById("projDbIdInput").value;
+          if (dbId) fd.append("db_id", dbId);
+          fd.append("title", document.getElementById("projTitleInput").value.trim());
+          fd.append("category", document.getElementById("projCategoryInput").value.trim());
+          fd.append("materials", document.getElementById("projMaterialsInput").value.trim());
+          fd.append("location", document.getElementById("projLocationInput").value.trim());
+          fd.append("description", document.getElementById("projDescInput").value.trim());
+          fd.append("is_visible", document.getElementById("projVisibleInput").checked ? "true" : "false");
+
+          const manifest = [];
+          projDraftImages.forEach((item) => {
+            if (item.kind === "existing") {
+              manifest.push({ kind: "existing", id: item.id, caption: item.caption || "" });
+            } else if (item.kind === "url") {
+              manifest.push({ kind: "url", url: item.url, caption: item.caption || "" });
+            } else if (item.kind === "upload" && item.file) {
+              manifest.push({ kind: "upload", caption: item.caption || "" });
+              fd.append("uploaded_images", item.file);
+            }
+          });
+          fd.append("image_manifest", JSON.stringify(manifest));
+
+          const res = await fetch("{% url 'api_project_save' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": getCsrfToken() },
+            body: fd
+          });
+          const data = await parseApiResponse(res);
+          if (!res.ok || !data.ok) {
+            showToast(data.error || "Could not save project");
+            return;
+          }
+          const saved = data.project;
+          const idx = projects.findIndex((p) => p.db_id === saved.db_id);
+          if (idx >= 0) projects[idx] = saved;
+          else projects.push(saved);
+
+          renderProjectSectorPills();
+          renderProjectsGrid();
+          closeModal("projectModal");
+          showToast(`Saved project "${saved.title}"`);
+        } catch (err) {
+          showToast("Network error while saving project");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origLabel;
         }
-        const saved = data.project;
-        const idx = projects.findIndex((p) => p.db_id === saved.db_id);
-        if (idx >= 0) projects[idx] = saved;
-        else projects.push(saved);
-
-        renderProjectSectorPills();
-        renderProjectsGrid();
-        closeModal("projectModal");
-        showToast(`Saved project "${saved.title}"`);
       });
 
       window.toggleProject = async (dbId) => {
-        const res = await fetch(`/api/manage/projects/${dbId}/toggle/`, {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() }
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          const idx = projects.findIndex((p) => p.db_id === dbId);
-          if (idx >= 0) projects[idx] = data.project;
-          renderProjectsGrid();
-          showToast(`"${data.project.title}" is now ${data.project.is_visible ? "Visible" : "Hidden"}`);
+        try {
+          const res = await fetch(`/api/manage/projects/${dbId}/toggle/`, {
+            method: "POST",
+            headers: { "X-CSRFToken": getCsrfToken() }
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            const idx = projects.findIndex((p) => p.db_id === dbId);
+            if (idx >= 0) projects[idx] = data.project;
+            renderProjectsGrid();
+            showToast(`"${data.project.title}" is now ${data.project.is_visible ? "Visible" : "Hidden"}`);
+          } else {
+            showToast(data.error || "Unable to update project visibility");
+          }
+        } catch (err) {
+          showToast("Network error while updating project");
         }
       };
 
       window.moveProject = async (dbId, direction) => {
-        const res = await fetch(`/api/manage/projects/${dbId}/move/`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
-          body: JSON.stringify({ direction })
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          projects = data.projects;
-          renderProjectsGrid();
-          showToast("Updated project order");
+        try {
+          const res = await fetch(`/api/manage/projects/${dbId}/move/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+            body: JSON.stringify({ direction })
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            projects = data.projects;
+            renderProjectsGrid();
+            showToast("Updated project order");
+          } else {
+            showToast(data.error || "Unable to move project");
+          }
+        } catch (err) {
+          showToast("Network error while reordering projects");
         }
       };
 
-      window.deleteProject = async (dbId, title) => {
+      window.deleteProject = async (dbId) => {
+        const proj = projects.find((p) => p.db_id === dbId);
+        const title = proj ? proj.title : "Project";
         if (!confirm(`Remove "${title}" from Projects Gallery?`)) return;
-        const res = await fetch(`/api/manage/projects/${dbId}/delete/`, {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() }
-        });
-        if (res.ok) {
-          projects = projects.filter((p) => p.db_id !== dbId);
-          renderProjectSectorPills();
-          renderProjectsGrid();
-          showToast(`Removed "${title}"`);
+        try {
+          const res = await fetch(`/api/manage/projects/${dbId}/delete/`, {
+            method: "POST",
+            headers: { "X-CSRFToken": getCsrfToken() }
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            projects = projects.filter((p) => p.db_id !== dbId);
+            renderProjectSectorPills();
+            renderProjectsGrid();
+            showToast(`Removed "${title}"`);
+          } else {
+            showToast(data.error || "Unable to remove project");
+          }
+        } catch (err) {
+          showToast("Network error while removing project");
         }
       };
 
@@ -1533,13 +1733,20 @@
       document.getElementById("refreshBtn").addEventListener("click", () => window.location.reload());
 
       document.getElementById("syncDefaultsBtn").addEventListener("click", async () => {
-        const res = await fetch("{% url 'api_seed_defaults' %}", {
-          method: "POST",
-          headers: { "X-CSRFToken": getCsrfToken() }
-        });
-        if (res.ok) {
-          showToast("Restored missing SR Steels defaults! Reloading...");
-          setTimeout(() => window.location.reload(), 700);
+        try {
+          const res = await fetch("{% url 'api_seed_defaults' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": getCsrfToken() }
+          });
+          const data = await parseApiResponse(res);
+          if (res.ok && data.ok) {
+            showToast("Restored missing SR Steels defaults! Reloading...");
+            setTimeout(() => window.location.reload(), 700);
+          } else {
+            showToast(data.error || "Could not restore defaults");
+          }
+        } catch (err) {
+          showToast("Network error while restoring defaults");
         }
       });
 
