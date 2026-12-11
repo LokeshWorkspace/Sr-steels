@@ -276,10 +276,11 @@ class SrBackendCatalogAndGalleryTests(TestCase):
         self.assertEqual(home_res.status_code, 200)
         home_body = home_res.content.decode('utf-8')
 
-        # Contact Us: MD mentioned, Proprietor name removed, new address present
+        # Contact Us: MD mentioned, Proprietor name removed, new address and S R STEELS map link present
         self.assertNotIn('G.R. Ananda Babu', home_body)
         self.assertIn('Managing Director', home_body)
-        self.assertIn('Near Kothur Circle Outer Ring Road, Matham Rd, Hosur, Bengaluru, Tamil Nadu 635109', home_body)
+        self.assertIn('Shop No 1 Near Kothur Circle Outer Ring Road, Matham Rd, Hosur, Bengaluru, Tamil Nadu 635109', home_body)
+        self.assertIn('https://www.google.com/maps/place/S+R+STEELS/@12.7343628,77.8026334,17z/', home_body)
 
         # Updated products & specs in home.html (and Setting Time removed from cement specs)
         self.assertNotIn('Setting Time', home_body)

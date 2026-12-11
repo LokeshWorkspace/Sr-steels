@@ -16,7 +16,7 @@ class SiteSetting(models.Model):
     )
     email = models.EmailField(default='srsteels02@gmail.com')
     address = models.TextField(
-        default='Near Kothur Circle Outer Ring Road, Matham Rd, Hosur, Bengaluru, Tamil Nadu 635109'
+        default='Shop No 1 Near Kothur Circle Outer Ring Road, Matham Rd, Hosur, Bengaluru, Tamil Nadu 635109'
     )
     city_state = models.CharField(max_length=120, default='Hosur, Tamil Nadu')
     domain_name = models.CharField(max_length=120, default='srsteels.in')

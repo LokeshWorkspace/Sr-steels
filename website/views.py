@@ -124,6 +124,19 @@ def _format_tel_href(number_str):
 # PUBLIC FRONTEND VIEW
 # ==============================================================================
 
+SR_STEELS_DEFAULT_ADDRESS = (
+    'Shop No 1 Near Kothur Circle Outer Ring Road, Matham Rd, Hosur, Bengaluru, Tamil Nadu 635109'
+)
+SR_STEELS_MAPS_URL = (
+    'https://www.google.com/maps/place/S+R+STEELS/@12.7343628,77.8026334,17z/'
+    'data=!3m1!4b1!4m6!3m5!1s0x3bae7100003aaccb:0x1beed4b59c5a219b!8m2!3d12.7343628!4d77.8026334!16s%2Fg%2F11ldj1h1ly'
+)
+SR_STEELS_MAPS_EMBED_URL = (
+    'https://www.google.com/maps?q=S+R+STEELS,+Shop+No+1+Near+Kothur+Circle+Outer+Ring+Road,+Matham+Rd,+Hosur,+Bengaluru,+Tamil+Nadu+635109'
+    '&ll=12.7343628,77.8026334&z=17&output=embed'
+)
+
+
 @ensure_csrf_cookie
 def home(request):
     ensure_seed_data()
@@ -143,9 +156,14 @@ def home(request):
     wa_digits = _format_wa_digits(site_settings.whatsapp_number)
     phone_digits = ''.join(ch for ch in str(site_settings.primary_phone or '') if ch.isdigit())
     tel_href = _format_tel_href(site_settings.primary_phone)
-    encoded_address = quote_plus(str(site_settings.address or ''))
-    maps_url = f'https://www.google.com/maps/search/?api=1&query={encoded_address}'
-    maps_embed_url = f'https://www.google.com/maps?q={encoded_address}&output=embed'
+    current_address = str(site_settings.address or '').strip()
+    encoded_address = quote_plus(current_address)
+    if current_address.lower() == SR_STEELS_DEFAULT_ADDRESS.lower():
+        maps_url = SR_STEELS_MAPS_URL
+        maps_embed_url = SR_STEELS_MAPS_EMBED_URL
+    else:
+        maps_url = f'https://www.google.com/maps/search/?api=1&query={encoded_address}'
+        maps_embed_url = f'https://www.google.com/maps?q={encoded_address}&output=embed'
 
     return render(
         request,
