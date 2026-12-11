@@ -281,6 +281,7 @@ class SrBackendCatalogAndGalleryTests(TestCase):
         self.assertIn('Managing Director', home_body)
         self.assertIn('Shop No 1 Near Kothur Circle Outer Ring Road, Matham Rd, Hosur, Bengaluru, Tamil Nadu 635109', home_body)
         self.assertIn('https://www.google.com/maps/place/S+R+STEELS/@12.7343628,77.8026334,17z/', home_body)
+        self.assertIn('https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3891.6788322960747!2d77.80263339999999!3d12.7343628!', home_body)
 
         # Updated products & specs in home.html (and Setting Time removed from cement specs)
         self.assertNotIn('Setting Time', home_body)

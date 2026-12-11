@@ -37,6 +37,16 @@ html {
   overflow-x: hidden;
 }
 
+body {
+  font-family: var(--font-body);
+  color: var(--charcoal);
+  line-height: 1.6;
+  background-color: var(--white);
+  width: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
 body.intro-active {
   overflow: hidden;
 }
@@ -596,9 +606,9 @@ body.nav-open {
 .hero {
   position: relative;
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100svh;
   height: 100dvh;
-  min-height: 600px;
   max-height: none;
   overflow: hidden;
   background: var(--navy);
@@ -3120,8 +3130,6 @@ body.nav-open {
   position: relative;
   overflow: hidden;
   background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F3 100%);
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 900px;
 }
 
 .contact-bg-orb {
@@ -3232,8 +3240,8 @@ body.nav-open {
 .contact-detail-item {
   display: flex;
   gap: 14px;
-  align-items: center;
-  padding: 11px 13px;
+  align-items: flex-start;
+  padding: 13px 14px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -3260,6 +3268,7 @@ body.nav-open {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  align-self: center;
   font-size: 0.8rem;
   line-height: 1;
   flex-shrink: 0;
@@ -3347,17 +3356,30 @@ body.nav-open {
 .quick-btn {
   position: relative;
   overflow: hidden;
-  padding: 12px 10px;
+  min-height: 44px;
+  padding: 11px 10px;
   border-radius: 8px;
+  border: 1px solid transparent;
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: 0.8rem;
+  line-height: 1.2;
   text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease;
+}
+
+.quick-btn i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
 .quick-btn:hover {
@@ -3393,6 +3415,7 @@ body.nav-open {
   z-index: 2;
   border-radius: 12px;
   overflow: hidden;
+  background: #0B192E;
   border: 1px solid rgba(197, 155, 72, 0.3);
 }
 
@@ -3694,6 +3717,7 @@ body.nav-open {
 
 .footer-contact li {
   display: flex;
+  align-items: flex-start;
   gap: 12px;
   margin-bottom: 14px;
   font-size: 0.9rem;
@@ -3714,9 +3738,12 @@ body.nav-open {
 
 .footer-contact i {
   color: var(--gold);
-  margin-top: 3px;
-  width: 16px;
-  text-align: center;
+  margin-top: 1px;
+  width: 18px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
@@ -3736,7 +3763,7 @@ body.nav-open {
   position: fixed;
   bottom: 24px;
   right: 24px;
-  z-index: 995;
+  z-index: 1050;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -3873,7 +3900,7 @@ body.nav-open {
   opacity: 0;
   visibility: hidden;
   transition: var(--transition);
-  z-index: 990;
+  z-index: 1040;
 }
 
 .back-to-top.visible {
@@ -4196,6 +4223,18 @@ body.nav-open {
 }
 
 @media (max-width: 860px) {
+  .hero {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    height: 100dvh;
+    max-height: none;
+  }
+
+  .hero-content {
+    padding: 86px 0 112px;
+  }
+
   .hamburger {
     display: flex;
     position: relative;
@@ -4442,18 +4481,34 @@ body.nav-open {
   /* Cinematic Full-Screen Mobile Hero */
   .hero {
     width: 100%;
-    height: 100svh;
-    height: 100dvh;
+    min-height: 100vh;
     min-height: 100svh;
+    height: 100dvh;
     max-height: none;
+  }
+  .hero-slide {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+  }
+  .hero-bg {
+    inset: -6% 0;
+    width: 100%;
+    background-position: center center;
   }
   .hero-overlay {
     background:
-      radial-gradient(circle at 82% 16%, rgba(197, 155, 72, 0.28), transparent 46%),
-      radial-gradient(circle at 15% 82%, rgba(185, 28, 44, 0.14), transparent 45%),
-      linear-gradient(180deg, rgba(6, 14, 28, 0.72) 0%, rgba(7, 17, 32, 0.72) 48%, rgba(6, 14, 28, 0.94) 100%);
+      radial-gradient(circle at 82% 16%, rgba(197, 155, 72, 0.24), transparent 46%),
+      radial-gradient(circle at 18% 72%, rgba(185, 28, 44, 0.14), transparent 48%),
+      linear-gradient(180deg, rgba(6, 14, 28, 0.82) 0%, rgba(7, 17, 32, 0.78) 46%, rgba(6, 14, 28, 0.96) 100%);
   }
-  .hero-content { max-width: 100%; padding: 84px 0 88px; }
+  .hero-content {
+    max-width: 100%;
+    padding: 78px 0 144px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
   .hero-eyebrow {
     font-size: 0.65rem;
     letter-spacing: 1.5px;
@@ -4461,30 +4516,40 @@ body.nav-open {
     border-radius: 999px;
     padding: 6px 14px;
     background: rgba(197, 155, 72, 0.18);
-    border-color: rgba(240, 210, 138, 0.55);
-    box-shadow: 0 8px 20px rgba(4, 10, 20, 0.25);
+    border-color: rgba(240, 210, 138, 0.58);
+    box-shadow: 0 8px 20px rgba(4, 10, 20, 0.28);
   }
   .hero-title {
-    font-size: clamp(2rem, 9.4vw, 2.8rem);
-    line-height: 1.06;
+    font-size: clamp(2rem, 8.8vw, 2.75rem);
+    line-height: 1.07;
     margin-bottom: 14px;
-    text-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    letter-spacing: -0.025em;
+    text-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   }
   .hero-subtitle {
-    font-size: 0.94rem;
-    line-height: 1.6;
+    font-size: 0.96rem;
+    line-height: 1.58;
     margin-bottom: 26px;
-    color: rgba(248, 250, 252, 0.9);
+    color: rgba(241, 245, 249, 0.94);
+    text-shadow: 0 2px 12px rgba(4, 10, 20, 0.65);
   }
-  .hero-actions { gap: 10px; }
+  .hero-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
   .hero-actions .btn {
-    flex: 1 1 142px;
-    padding: 13px 15px;
-    font-size: 0.85rem;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 10px;
+    font-size: 0.8rem;
+    white-space: nowrap;
     border-radius: 11px;
+    gap: 7px;
   }
   .hero-actions .btn-outline-light {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.11);
     backdrop-filter: blur(10px);
     border-color: rgba(255, 255, 255, 0.48);
   }
@@ -4505,17 +4570,19 @@ body.nav-open {
     animation: btnShimmer 3.8s ease-in-out infinite;
   }
   .hero-controls {
-    background: linear-gradient(180deg, transparent 0%, rgba(6, 14, 28, 0.82) 100%);
+    background: linear-gradient(180deg, transparent 0%, rgba(6, 14, 28, 0.88) 100%);
   }
-  .hero-controls-inner { padding-bottom: 16px; }
-  .hero-dot { width: 20px; height: 4px; }
-  .hero-dot.active { width: 38px; }
+  .hero-controls-inner {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  .hero-dot { width: 22px; height: 4px; }
+  .hero-dot.active { width: 40px; }
   .hero-arrow {
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
-    background: rgba(10, 22, 40, 0.72);
-    border-color: rgba(197, 155, 72, 0.38);
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(10, 22, 40, 0.78);
+    border-color: rgba(197, 155, 72, 0.42);
   }
 
   /* 2x2 Premium Glass Bento Trust Strip */
@@ -4938,16 +5005,16 @@ body.nav-open {
     box-shadow: 0 18px 40px rgba(10, 22, 40, 0.08);
   }
   .contact-card-head,
-  .form-header-row { flex-direction: column; gap: 10px; }
+  .form-header-row { flex-direction: column; align-items: flex-start; gap: 10px; }
   .contact-info-card h3, .form-heading { font-size: 1.26rem; }
   .contact-detail-list { gap: 10px; margin-bottom: 18px; }
-  .contact-detail-item { padding: 11px 12px; gap: 12px; border-radius: 12px; }
-  .contact-icon-box { width: 40px; height: 40px; font-size: 0.98rem; border-radius: 10px; }
-  .contact-link-arrow { width: 30px; height: 30px; font-size: 0.76rem; border-radius: 8px; }
+  .contact-detail-item { padding: 12px; gap: 12px; border-radius: 12px; align-items: flex-start; }
+  .contact-icon-box { width: 40px; height: 40px; font-size: 0.98rem; border-radius: 10px; margin-top: 1px; }
+  .contact-link-arrow { width: 30px; height: 30px; font-size: 0.76rem; border-radius: 8px; align-self: center; }
   .contact-detail-copy span,
   .contact-detail-copy a { font-size: 0.84rem; line-height: 1.45; }
   .quick-contact-btns { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 18px; }
-  .quick-btn { padding: 12px 8px; font-size: 0.79rem; border-radius: 10px; }
+  .quick-btn { min-height: 44px; padding: 10px 8px; font-size: 0.79rem; border-radius: 10px; }
   .map-frame-wrap { border-radius: 14px; }
   .map-frame { height: 185px; }
   .map-open-pill { bottom: 10px; right: 10px; padding: 8px 13px; font-size: 0.73rem; }
@@ -4978,7 +5045,9 @@ body.nav-open {
     bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     right: auto;
-    transform: translateX(-50%);
+    z-index: 1050;
+    isolation: isolate;
+    transform: translate3d(-50%, 0, 0);
     flex-direction: row;
     align-items: center;
     gap: 8px;
@@ -5018,7 +5087,7 @@ body.nav-open {
   }
   .fab-ring,
   .fab-tooltip { display: none; }
-  .back-to-top { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); right: 14px; width: 40px; height: 40px; }
+  .back-to-top { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); right: 12px; width: 38px; height: 38px; font-size: 0.85rem; }
 
   /* Bottom-Sheet Modals on Mobile */
   .modal-backdrop { padding: 8px; align-items: flex-end; }
@@ -5036,11 +5105,11 @@ body.nav-open {
   .brand-since { display: none; }
   .hero {
     width: 100%;
-    height: 100svh;
-    height: 100dvh;
+    min-height: 100vh;
     min-height: 100svh;
+    height: 100dvh;
   }
-  .hero-actions .btn { flex-basis: 100%; }
+  .hero-actions .btn { font-size: 0.78rem; padding: 11px 8px; }
   .trust-item { padding: 10px; }
   .trust-icon { width: 32px; height: 32px; font-size: 0.85rem; }
   .why-metrics { grid-template-columns: repeat(3, 1fr); gap: 6px; }

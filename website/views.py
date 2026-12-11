@@ -132,8 +132,9 @@ SR_STEELS_MAPS_URL = (
     'data=!3m1!4b1!4m6!3m5!1s0x3bae7100003aaccb:0x1beed4b59c5a219b!8m2!3d12.7343628!4d77.8026334!16s%2Fg%2F11ldj1h1ly'
 )
 SR_STEELS_MAPS_EMBED_URL = (
-    'https://www.google.com/maps?q=S+R+STEELS,+Shop+No+1+Near+Kothur+Circle+Outer+Ring+Road,+Matham+Rd,+Hosur,+Bengaluru,+Tamil+Nadu+635109'
-    '&ll=12.7343628,77.8026334&z=17&output=embed'
+    'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3891.6788322960747!2d77.80263339999999!3d12.7343628!'
+    '2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae7100003aaccb%3A0x1beed4b59c5a219b!2sS%20R%20STEELS!'
+    '5e0!3m2!1sen!2sin!4v1796983726595!5m2!1sen!2sin'
 )
 
 
